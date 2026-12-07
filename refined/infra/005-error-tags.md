@@ -32,10 +32,11 @@ Field conventions (keys are `snake_case`, per [ADR backend-013](../backend/013-l
 
 | Field | Format | Example | Purpose |
 |---|---|---|---|
-| `error.code` | `SCREAMING_SNAKE_CASE`, from the error catalog | `USER_NOT_FOUND` | What went wrong (stable identity) |
-| `error.message` | free text | `user does not exist` | Human-readable detail |
-| `tags` | array of lowercase, dot-separated identifiers | `["register", "user.lookup"]` | Where / in which use case it happened |
-| `step` | lowercase, dot-separated `<operation>.<status>` | `payment.charge.requested` | Progress of a stateful process |
+| `error` | error string (standard key) | `register: user does not exist` | Human-readable detail with wrap context |
+| `code` | `SCREAMING_SNAKE_CASE`, from the error catalog | `USER_NOT_FOUND` | What went wrong (stable identity) |
+| `tags` | array of lowercase `snake_case` keywords | `["register", "send_welcome_email"]` | In which use case / step it happened |
+| `step` | lowercase `snake_case` operation | `payment_charge` | Stateful process step |
+| `step_status` | `requested`, `succeeded`, `failed` | `requested` | Progress of that step |
 | `state_from`, `state_to` | lowercase state names | `pending` → `paid` | State machine transitions |
 
 Rules:
@@ -43,30 +44,31 @@ Rules:
 - Error codes MUST come from the service's error catalog ([ADR golang-018](../golang/018-errors-management.md));
   tags MUST NOT replace or alter the code. A tagged error still matches the original with
   `errors.Is`.
-- Each use case declares its tags once, next to the use case, as in
+- Each use case declares its tags once, as constants next to the use case, as in
   [ADR golang-078](../golang/078-error-tags.md):
 
   ```go
   package register
 
-  // RegisterUserNotFound has code USER_NOT_FOUND and the extra tag "register".
-  var RegisterUserNotFound = user.ErrNotFound.Tag("register")
+  // Still errors.Is(err, user.ErrNotFound) == true; code stays USER_NOT_FOUND.
+  var ErrRegisterUserNotFound = errs.Tag(user.ErrNotFound, "register")
   ```
 
-- The error is logged once, at the boundary that handles it; the logger flattens the error's
-  code and tags into the fields above.
-- Stateful processes log a `step` **before** calling an external system (`.requested`) and
-  **after** the result is known (`.succeeded` / `.failed`), including the entity ID and the
-  idempotency key, and only then persist the result.
-- Reconciliation jobs query for `*.requested` steps without a matching `*.succeeded`/`.failed`
-  step or database row within the expected time, and repair or alert.
-- Tags and `error.code` are indexed by the log platform ([ADR infra-001](001-logging.md));
-  `step` is indexed for services that run stateful workflows.
+- The error is logged once, at the boundary that handles it, with
+  `"error", err, "code", code, "tags", errs.Tags(err)`. Tags contain no IDs or PII.
+- The same `tags` key is used for non-error state logs, so one filter finds both.
+- Stateful processes log a `step` with `step_status=requested` **before** calling an external
+  system and `succeeded`/`failed` **after** the result is known, including the entity ID and
+  the idempotency key, and only then persist the result.
+- Reconciliation jobs query for `requested` steps without a matching `succeeded`/`failed` line
+  or database row within the expected time, and repair or alert.
+- `code`, `tags` and `step` are indexed by the log platform ([ADR infra-001](001-logging.md)).
+- Tags are not exposed in API responses; clients only see the error envelope `code`.
 
 Example log line:
 
 ```json
-{"ts":"2026-12-06T10:00:00Z","level":"ERROR","msg":"register user failed","service":"authsvc","env":"prod","request_id":"5f0c...","trace_id":"4bf9...","tags":["register"],"error":{"code":"USER_NOT_FOUND","message":"user does not exist"}}
+{"ts":"2026-12-06T10:00:00.000Z","level":"ERROR","msg":"request failed","service":"authsvc","env":"production","request_id":"550e8400-e29b-41d4-a716-446655440000","trace_id":"4bf92f3577b34da6a3ce929d0e0e4736","code":"USER_NOT_FOUND","tags":["register"],"error":"register: user does not exist"}
 ```
 
 ## Consequences

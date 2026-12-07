@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR backend-013](../backend/013-logging.md), [ADR golang-025](../golang/025-use-circular-buffer-logs.md)
+- **Supersedes / Related:** [ADR backend-013](../backend/013-logging.md)
 
 ## Context
 
@@ -60,7 +60,7 @@ Rules:
 - Loggers are injected, never global, so tests can capture them.
 - Match partially: ignore `time` and other dynamic keys.
 - For long-running components, a bounded ring buffer handler can keep only the last N entries
-  ([ADR golang-025](../golang/025-use-circular-buffer-logs.md)).
+  (see the circular-buffer logging ADR, golang-025).
 - Log snapshots MAY be used for complex flows ([ADR test-001](001-use-test-snapshot.md)).
 
 ## Consequences

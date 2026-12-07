@@ -35,18 +35,18 @@ Namespaces and tags:
 
 - **`service`** (required): the logical service name, identical to the metrics/tracing service
   name and the owning squad's service catalog entry.
-- **`env`** (required): `dev`, `staging` or `prod`.
+- **`env`** (required): `development`, `staging` or `production`.
 - Kubernetes namespaces map to a squad or product area; the collector adds `k8s.namespace` and
   the owning `team` from namespace labels, so every log line can be routed to an owner.
-- Free-form `tags` (lowercase, dot-separated, e.g. `register`, `payment.charge`) are used for
-  filtering by use case or process step; error codes go in `error.code` in
-  `SCREAMING_SNAKE_CASE` (see [ADR infra-005](005-error-tags.md)).
+- `tags` (lowercase `snake_case` keywords, e.g. `register`, `payment_capture`) are used for
+  filtering by use case or process step; error codes go in `code` in `SCREAMING_SNAKE_CASE`
+  (see [ADR infra-005](005-error-tags.md)).
 
 Indexing:
 
 - Index (as keyword fields) only bounded, frequently filtered fields: `ts`, `level`, `service`,
-  `env`, `request_id`, `trace_id`, `error.code`, `tags`, `team`, `k8s.namespace`, and
-  `http.method` / `http.status` / `http.route` where present.
+  `env`, `request_id`, `trace_id`, `code`, `tags`, `step`, `team`, `k8s.namespace`, and the
+  access-log fields `method`, `route`, `status_code` where present.
 - `msg` is full-text indexed; all other fields are stored but not indexed by default, to
   control mapping explosion and cost. Teams request additional indexed fields via PR to the
   index template.
@@ -64,9 +64,9 @@ Retention:
 
 | Environment / level | Hot (searchable) | Archive (object storage) |
 |---|---|---|
-| `prod` info and above | 14 days | 90 days, longer if compliance requires |
-| `prod` debug | 3 days (debug is off by default) | none |
-| `staging`, `dev` | 7 days | none |
+| `production` info and above | 14 days | 90 days, longer if compliance requires |
+| `production` debug | 3 days (debug is off by default) | none |
+| `staging`, `development` | 7 days | none |
 | Audit logs | separate index/stream, per compliance policy | 1 year minimum |
 
 - Retention is enforced by index lifecycle policies, not by hand.
