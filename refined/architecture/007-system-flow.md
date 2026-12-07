@@ -27,7 +27,7 @@ Each business operation is implemented as **one flow** — the `Exec` method of 
 one step per line. Flows follow these rules:
 
 1. **Typed input and output.** Flows are concrete types with typed request/response; no
-   `interface{}`/`any` plumbing between steps.
+   untyped `any` plumbing (and casts) between steps.
 2. **One local transaction per flow.** All writes to our own database happen in a single
    transaction through the flow's gateway. Side effects (emails, events, webhooks) are recorded in
    the same transaction via the outbox/job queue ([ADR architecture-002](002-event-driven.md),

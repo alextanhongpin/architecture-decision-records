@@ -23,7 +23,7 @@ linear order.
 ```bash
 go run golang.org/x/tools/cmd/gonew@latest github.com/<org>/go-api-template github.com/<org>/<service>
 cd <service>
-make up        # docker compose: postgres, redis
+make up        # docker compose: postgres, redis (pinned versions)
 make migrate   # apply SQL migrations (separate step, ADR database-006)
 make run       # start the server
 curl localhost:8080/readyz
@@ -52,6 +52,10 @@ declared by the use cases (ADR golang-038).
 - Middleware: `X-Request-ID`, structured `slog` request logging, panic recovery, rate
   limiting where needed (ADR golang-095).
 - Graceful shutdown on SIGTERM (ADR golang-005).
+- A multi-stage `Dockerfile` that builds a static binary and copies it into
+  `gcr.io/distroless/static-debian12:nonroot`, with exec-form `ENTRYPOINT`. Images are tagged
+  with an immutable version (git SHA or semver) and never deployed as `latest` ([ADR docker-003](../docker/003-use-distroless.md), [ADR docker-004](../docker/004-version-tag.md)).
+  Local compose services also pin versions (`postgres:16.4`, `redis:7.4`).
 
 ### Adding a feature (linear order)
 1. Domain entity and errors.

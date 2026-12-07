@@ -35,7 +35,7 @@ independent writes.
    availability, read-heavy replica). Accept that the state may be stale by the time it is consumed
    (e.g. an `order.created` payload with `status: pending` for an order already cancelled).
 5. **Consumers MUST be idempotent.** Delivery is at-least-once; deduplicate on event ID
-   (see ADR database-011 on idempotency).
+   (see [ADR database-011](../database/011-idempotency.md) on idempotency).
 6. **Ordering** is only guaranteed per entity: partition/serialize by aggregate ID when order
    matters; never rely on global ordering.
 7. **Failures** are retried with exponential backoff and jitter; after the maximum attempts the

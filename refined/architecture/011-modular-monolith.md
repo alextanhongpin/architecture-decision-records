@@ -33,7 +33,7 @@ deliberate later decision, justified by independent scaling, deployment cadence 
   other modules, third-party APIs — exposed in domain types.
 - **Adapters:** concrete clients (Postgres, Redis, HTTP clients) wired in `main`.
 - **Config:** one typed config struct parsed from environment variables at startup, validated, fail
-  fast (ADR backend-010); each module receives only its own sub-struct.
+  fast ([ADR backend-010](../backend/010-config.md)); each module receives only its own sub-struct.
 
 ### Rules
 

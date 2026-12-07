@@ -40,7 +40,7 @@ inside a module ([ADR architecture-011](011-modular-monolith.md)), organized by 
 4. **Errors:** entities/actions return sentinel or typed domain errors; gateways translate driver
    errors (`sql.ErrNoRows` → `ErrUserNotFound`, unique violation → `ErrEmailAlreadyExists`) and wrap
    everything else with `%w`; controllers map with `errors.Is/As` to the envelope with
-   `SCREAMING_SNAKE_CASE` codes (ADR golang-018, ADR backend-025).
+   `SCREAMING_SNAKE_CASE` codes ([ADR golang-018](../golang/018-errors-management.md), [ADR backend-025](../backend/025-json-response.md)).
 5. **Errors from the gateway are not masked.** Only "not found" becomes `ErrInvalidCredentials` in
    login; infrastructure errors propagate as internal errors.
 6. **Response types are explicit DTOs** with `camelCase` JSON; entities with sensitive or internal
@@ -48,7 +48,7 @@ inside a module ([ADR architecture-011](011-modular-monolith.md)), organized by 
 7. **Shared nothing between feature packages.** Each package (`authentication`, `order`, `search`)
    defines its own errors and its own gateway; gateways are never shared across packages (they may
    share the underlying `*sql.DB` adapter).
-8. **Wiring in `main`:** typed config from env (ADR backend-010), `slog` logger, constructor
+8. **Wiring in `main`:** typed config from env ([ADR backend-010](../backend/010-config.md)), `slog` logger, constructor
    injection, no globals, secrets never hard-coded.
 9. **Metrics** follow RED ([ADR backend-026](../backend/026-red-monitoring.md)) with bounded labels:
    error *class*, never `err.Error()`, as a label value.
@@ -239,7 +239,7 @@ func main() {
 }
 ```
 
-(Graceful shutdown per ADR golang-005 is omitted for brevity.)
+(Graceful shutdown per [ADR golang-005](../golang/005-graceful-shutdown.md) is omitted for brevity.)
 
 ### Testing
 

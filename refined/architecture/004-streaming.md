@@ -36,7 +36,7 @@ through the outbox ([ADR architecture-002](002-event-driven.md)). When streaming
    (`XAUTOCLAIM`) from dead consumers and move poison messages to a dead-letter stream after N
    deliveries.
 3. **Bounded streams.** Every stream MUST be capped (`MAXLEN ~` / `MINID`) and keys follow the Redis
-   naming convention `<env>:<service>:<entity>:<id>` (ADR backend-035).
+   naming convention `<env>:<service>:<entity>:<id>` ([ADR backend-035](../backend/035-redis-naming.md)).
 4. **Partition by key** when per-entity ordering matters; there is no global ordering across
    partitions.
 5. **Backpressure is explicit.** Every buffer is bounded and has a documented overflow policy:

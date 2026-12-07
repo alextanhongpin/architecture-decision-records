@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR architecture-007](007-system-flow.md), [ADR architecture-010](010-cron-job.md), ADR database-010 (state machines)
+- **Supersedes / Related:** [ADR architecture-007](007-system-flow.md), [ADR architecture-010](010-cron-job.md), [ADR database-010](../database/010-state-machine.md) (state machines)
 
 ## Context
 
@@ -32,7 +32,7 @@ match its comments or its three steps; this ADR separates them.
    concurrent workers and retried jobs cannot skip or repeat steps.
 4. **Readability.** Values are Go constants of a named type with a `String()` method; the meaning of
    every value is documented in the code and the migration. APIs and logs expose names, not numbers.
-5. For full state machines with guards, history and side effects, follow ADR database-010; this
+5. For full state machines with guards, history and side effects, follow [ADR database-010](../database/010-state-machine.md); this
    ADR covers the encoding.
 
 ### Sequential: booking saga

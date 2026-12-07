@@ -49,7 +49,7 @@ We apply **strategic DDD everywhere** and **tactical DDD only in complex core do
 6. **Repositories/gateways** are defined by the domain/application layer in domain types; their
    implementations live in infrastructure ([ADR architecture-019](019-reusable-architecture.md)).
 7. Domain errors are sentinel/typed errors (`ErrOrderNotPending`) wrapped with `%w`; mapping to
-   HTTP happens only in transport (ADR golang-018).
+   HTTP happens only in transport ([ADR golang-018](../golang/018-errors-management.md)).
 
 For simple CRUD contexts we skip tactical patterns and use plain structs with a gateway.
 

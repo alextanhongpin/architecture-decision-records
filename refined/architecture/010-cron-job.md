@@ -48,7 +48,7 @@ free.
 4. **Non-idempotent work uses guarded state transitions.** Advance state with conditional updates
    (`UPDATE invoices SET status = 'charging' WHERE id = $1 AND status = 'pending'`) and an
    idempotency key for external calls, so a retried job skips rows already processed. See
-   [ADR architecture-015](015-storing-state.md) and ADR database-010.
+   [ADR architecture-015](015-storing-state.md) and [ADR database-010](../database/010-state-machine.md).
 5. **Large jobs fan out.** A scheduled job that touches many rows enqueues per-batch child jobs
    (each with its own `external_id`) instead of processing everything in one long transaction.
 6. **Schedules are configuration**, declared in one registry (name, cron expression, timezone,

@@ -38,8 +38,8 @@ template.
    same transaction as the state change ([ADR architecture-003](003-background-job.md)) — never
    fired in a goroutine after commit.
 6. **Consistency with platform conventions.** JSON is `camelCase` in the standard response envelope
-   (ADR backend-025), domain errors are sentinels mapped to HTTP only in the controller
-   (ADR golang-018), logs never contain PII such as email addresses.
+   ([ADR backend-025](../backend/025-json-response.md)), domain errors are sentinels mapped to HTTP only in the controller
+   ([ADR golang-018](../golang/018-errors-management.md)), logs never contain PII such as email addresses.
 
 ### Layout
 

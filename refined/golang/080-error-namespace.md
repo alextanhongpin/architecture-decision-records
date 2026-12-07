@@ -32,7 +32,7 @@ Rules:
   passes it when constructing its errors (golang-018's error type gets a `Namespace` field).
 - The namespace is lowercase, dot-separated, and uses the Go module/service short name plus
   the package name. It MUST NOT include environment or version.
-- Logs at the error-handling boundary MUST include `error_code`, `error_namespace`, `service`
+- Logs at the error-handling boundary MUST include `code`, `error_namespace`, `service`
   and `version` (build version injected via `-ldflags` or `debug.ReadBuildInfo`). The base
   logger adds `service` and `version` once, at startup.
 - API responses expose only `error.code` and `error.message`. The namespace is internal
@@ -51,7 +51,7 @@ var ErrNotFound = errors.New(errors.ErrCodeNotFound, "user does not exist").In(N
 var appErr *errors.Error
 if errors.As(err, &appErr) {
 	logger.ErrorContext(ctx, "request failed",
-		"error", err, "error_code", appErr.Code, "error_namespace", appErr.Namespace)
+		"error", err, "code", appErr.Code, "error_namespace", appErr.Namespace)
 }
 // base logger: slog.New(h).With("service", "authsvc", "env", env, "version", buildVersion)
 ```
