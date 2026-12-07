@@ -141,7 +141,7 @@ func (c *RegisterController) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, ErrEmailAlreadyExists):
 		httpx.WriteError(w, r, http.StatusConflict, "EMAIL_ALREADY_EXISTS", err.Error())
 	case errors.Is(err, ErrWeakPassword), errors.Is(err, ErrInvalidEmail):
-		httpx.WriteError(w, r, http.StatusUnprocessableEntity, "VALIDATION_FAILED", err.Error())
+		httpx.WriteError(w, r, http.StatusBadRequest, "VALIDATION_ERROR", err.Error())
 	case err != nil:
 		httpx.WriteInternalError(w, r, err) // logs once with request_id
 	default:

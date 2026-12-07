@@ -235,6 +235,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
+	"os"
 	"time"
 )
 
@@ -289,6 +290,24 @@ type Worker struct {
 	handlers map[string]Handler
 	wake     <-chan struct{} // fed by the LISTEN connection
 	logger   *slog.Logger
+}
+
+// WorkerConfig configures one worker pool for a single queue.
+type WorkerConfig struct {
+	Queue       string
+	Concurrency int           // max jobs in flight; also the claim batch size
+	Lease       time.Duration // visibility timeout; extended while a handler runs
+	Handlers    map[string]Handler
+	Logger      *slog.Logger
+}
+
+func NewWorker(db *sql.DB, cfg WorkerConfig) *Worker {
+	host, _ := os.Hostname()
+	return &Worker{
+		db: db, queue: cfg.Queue, lease: cfg.Lease, batch: cfg.Concurrency,
+		handlers: cfg.Handlers, logger: cfg.Logger,
+		id: fmt.Sprintf("%s-%d", host, os.Getpid()),
+	}
 }
 
 func (w *Worker) Run(ctx context.Context) error {

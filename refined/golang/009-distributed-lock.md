@@ -29,7 +29,8 @@ Rules:
 
 - Lock keys follow the Redis naming convention ([ADR backend-035](../backend/035-redis-naming.md)):
   `<env>:<service>:lock:<id>` (the id names the resource, e.g. `settlement-2026-12-06`); they always have a TTL.
-- Acquire with a random owner token (`SET key token NX PX ttl`). Release and extend only via Lua
+- Acquire with a unique owner token (`SET key token NX PX ttl`): random by default, or the fencing
+  token itself when fencing is enabled ([ADR backend-024](../backend/024-fencing.md)). Release and extend only via Lua
   scripts that compare the token (`GET == token`). Use millisecond commands (`PX`, `PEXPIRE`).
 - Every acquisition MUST be bounded by a context deadline ([ADR golang-007](007-timeouts.md)); use
   `TryLock` for "skip if someone else is doing it" jobs and blocking `Lock` with jittered retry

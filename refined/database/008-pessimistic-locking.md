@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR database-007](../database/007-optimistic-locking.md), [ADR golang-017](../golang/017-use-locking.md), [ADR golang-009](../golang/009-use-distributed-lock.md), [ADR backend-024](../backend/024-fencing.md), [ADR database-024](../database/024-postgres-job-queue.md)
+- **Supersedes / Related:** [ADR database-007](../database/007-optimistic-locking.md), [ADR golang-017](../golang/017-locking-strategy.md), [ADR golang-009](../golang/009-distributed-lock.md), [ADR backend-024](../backend/024-fencing.md), [ADR database-024](../database/024-postgres-job-queue.md)
 
 ## Context
 
@@ -36,9 +36,9 @@ Inside PostgreSQL we use, in order of preference:
    for serializing work that has no single row to lock (e.g. "one invoice run per tenant").
 
 Cross-service locks that are not tied to a database transaction use the distributed lock from
-[ADR golang-009](../golang/009-use-distributed-lock.md) / [ADR golang-017](../golang/017-use-locking.md)
+[ADR golang-009](../golang/009-distributed-lock.md) / [ADR golang-017](../golang/017-locking-strategy.md)
 with fencing tokens ([ADR backend-024](../backend/024-fencing.md)); this ADR does not define another
-Redis lock. In-process coordination uses `sync.Mutex` ([ADR golang-017](../golang/017-use-locking.md)).
+Redis lock. In-process coordination uses `sync.Mutex` ([ADR golang-017](../golang/017-locking-strategy.md)).
 
 Rules:
 
@@ -144,8 +144,8 @@ func (s *Service) RunInvoices(ctx context.Context, tenantID int32) error {
 | Claiming jobs/outbox rows | `FOR UPDATE SKIP LOCKED` |
 | Serialize a task with no natural row (per tenant, per report) | `pg_try_advisory_xact_lock` |
 | User edits over think-time, low contention | Optimistic locking ([ADR database-007](../database/007-optimistic-locking.md)) |
-| Mutual exclusion across services / non-DB resources | Distributed lock + fencing ([ADR golang-009](../golang/009-use-distributed-lock.md)) |
-| Within one process | `sync.Mutex` ([ADR golang-017](../golang/017-use-locking.md)) |
+| Mutual exclusion across services / non-DB resources | Distributed lock + fencing ([ADR golang-009](../golang/009-distributed-lock.md)) |
+| Within one process | `sync.Mutex` ([ADR golang-017](../golang/017-locking-strategy.md)) |
 
 ### Monitoring
 
@@ -174,4 +174,4 @@ func (s *Service) RunInvoices(ctx context.Context, tenantID int32) error {
 - **Table locks (`LOCK TABLE`)** — rejected except inside migrations.
 - **`SERIALIZABLE` isolation everywhere** — correct but shifts the cost to frequent retries; used
   selectively where a set of rows (not one row) must be consistent.
-- **Redis Redlock in this ADR** — removed; owned by [ADR golang-009](../golang/009-use-distributed-lock.md).
+- **Redis Redlock in this ADR** — removed; owned by [ADR golang-009](../golang/009-distributed-lock.md).

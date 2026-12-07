@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR backend-035](../backend/035-redis-naming.md) (owner of key naming), [ADR golang-009](../golang/009-use-distributed-lock.md), [ADR database-011](../database/011-idempotency.md), [ADR backend-004](../backend/004-use-rate-limiting.md), [ADR database-015](../database/015-debug-redis-memory.md)
+- **Supersedes / Related:** [ADR backend-035](../backend/035-redis-naming.md) (owner of key naming), [ADR golang-009](../golang/009-distributed-lock.md), [ADR database-011](../database/011-idempotency.md), [ADR backend-004](../backend/004-use-rate-limiting.md), [ADR database-015](../database/015-debug-redis-memory.md)
 
 ## Context
 
@@ -41,7 +41,7 @@ raw commands.
 | Rate limit | `prod:api:ratelimit:user-123` | Window length ([ADR backend-004](../backend/004-use-rate-limiting.md)) |
 | One-time token | `prod:auth:token:password-reset:abc123` | Token lifetime |
 | Idempotency | `prod:payments:idempotency:<scope-hash>` | 24h ([ADR database-011](../database/011-idempotency.md)) |
-| Lock | `prod:billing:lock:invoice-run-7` | Operation timeout ([ADR golang-009](../golang/009-use-distributed-lock.md)) |
+| Lock | `prod:billing:lock:invoice-run-7` | Operation timeout ([ADR golang-009](../golang/009-distributed-lock.md)) |
 
 ### Rules
 
@@ -51,13 +51,13 @@ raw commands.
 - Services **MUST NOT** read or write keys under another service's `<service>` segment. Shared data
   goes through that service's API.
 - Use `github.com/redis/go-redis/v9`. Every call takes a context with a deadline
-  ([ADR golang-007](../golang/007-use-timeout.md)). Configure the client from typed config
+  ([ADR golang-007](../golang/007-timeouts.md)). Configure the client from typed config
   ([ADR backend-010](../backend/010-config.md)).
 - Redis is a cache or a coordination store, never the system of record. Code must tolerate key loss
   (eviction, failover).
 - Values are JSON-encoded DTOs with `camelCase` fields, or plain strings and integers. Do not store
   values larger than ~100 KB. Split them, or use object storage instead.
-- Locks are implemented once, in [ADR golang-009](../golang/009-use-distributed-lock.md): a random
+- Locks are implemented once, in [ADR golang-009](../golang/009-distributed-lock.md): a random
   owner token, `SET NX PX` to acquire, compare-and-delete in Lua to release, and fencing tokens
   ([ADR backend-024](../backend/024-fencing.md)) for protected writes.
 - Never use `KEYS` in application code, and never "clean up" by pattern. TTLs handle expiry. Use

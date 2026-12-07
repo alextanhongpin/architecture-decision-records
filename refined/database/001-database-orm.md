@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR database-002](../database/002-migration-files.md), [ADR database-004](../database/004-dockertest.md), [ADR database-007](../database/007-optimistic-locking.md), [ADR golang-006](../golang/006-use-repository.md), [ADR golang-008](../golang/008-use-unit-of-work.md), [ADR golang-040](../golang/040-mapper-layer.md), [ADR golang-018](../golang/018-errors-management.md)
+- **Supersedes / Related:** [ADR database-002](../database/002-migration-files.md), [ADR database-004](../database/004-dockertest.md), [ADR database-007](../database/007-optimistic-locking.md), [ADR golang-006](../golang/006-repository-pattern.md), [ADR golang-008](../golang/008-unit-of-work.md), [ADR golang-040](../golang/040-mapper-layer.md), [ADR golang-018](../golang/018-errors-management.md)
 
 ## Context
 
@@ -22,7 +22,7 @@ Forces:
 
 We use **Bun** (`github.com/uptrace/bun` with `pgdialect`/`pgdriver`) as the default data-access
 library for PostgreSQL, and **raw SQL through `db.NewRaw`** for complex or performance-critical
-queries. All database access lives behind repositories ([ADR golang-006](../golang/006-use-repository.md)).
+queries. All database access lives behind repositories ([ADR golang-006](../golang/006-repository-pattern.md)).
 
 Rules:
 
@@ -41,8 +41,8 @@ Rules:
 - List endpoints **SHOULD** use keyset (cursor) pagination, matching the API envelope
   ([ADR backend-025](../backend/025-json-response.md)); `OFFSET` only for small admin lists.
 - Multi-statement writes **MUST** run in one transaction (`db.RunInTx`), passed down via the unit
-  of work ([ADR golang-008](../golang/008-use-unit-of-work.md)).
-- Every query takes a `context.Context` carrying a deadline ([ADR golang-007](../golang/007-use-timeout.md)).
+  of work ([ADR golang-008](../golang/008-unit-of-work.md)).
+- Every query takes a `context.Context` carrying a deadline ([ADR golang-007](../golang/007-timeouts.md)).
 - Query logging uses a Bun query hook that writes through `log/slog`; enabled at debug level only.
 
 ### Connection setup

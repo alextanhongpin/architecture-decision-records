@@ -66,7 +66,7 @@ they are also logged once.
 
 | Code | HTTP | Meaning |
 |---|---|---|
-| `VALIDATION_ERROR` | 422 | Request body/params invalid; `details` lists field errors |
+| `VALIDATION_ERROR` | 400 | Request body/params invalid; `details` lists field errors |
 | `UNAUTHORIZED` | 401 | Missing/invalid credentials |
 | `FORBIDDEN` | 403 | Authenticated but not allowed |
 | `NOT_FOUND` | 404 | Resource does not exist |
@@ -212,7 +212,7 @@ func toHTTP(err error) (int, apiError) {
 	var ve *apperr.ValidationError
 	switch {
 	case errors.As(err, &ve):
-		return http.StatusUnprocessableEntity, apiError{Code: "VALIDATION_ERROR", Message: "request is invalid", Details: ve.Fields}
+		return http.StatusBadRequest, apiError{Code: "VALIDATION_ERROR", Message: "request is invalid", Details: ve.Fields}
 	case errors.Is(err, apperr.ErrNotFound):
 		return http.StatusNotFound, apiError{Code: "NOT_FOUND", Message: "resource not found"}
 	case errors.Is(err, apperr.ErrConflict):

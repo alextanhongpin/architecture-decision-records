@@ -82,7 +82,7 @@ are enforced atomically in Redis; rejected requests get `429 Too Many Requests` 
 **HTTP response**
 
 - Over-limit requests MUST receive `429` with `Retry-After` (seconds) and the standard error
-  envelope ([ADR backend-025](025-json-response.md)) with code `RATE_LIMIT_EXCEEDED`.
+  envelope ([ADR backend-025](025-json-response.md)) with code `RATE_LIMITED`.
 - Responses from limited endpoints MUST include `RateLimit-Limit`, `RateLimit-Remaining` and
   `RateLimit-Reset` (IETF draft field names, no `X-` prefix). Exception: anti-abuse limiters
   (authentication, OTP, enumeration protection) send only `Retry-After`, so attackers cannot read
@@ -219,7 +219,7 @@ func Middleware(l *RedisGCRA, keyFn func(*http.Request) string, limit int, logge
                 w.Header().Set("Retry-After", strconv.Itoa(secs))
                 w.Header().Set("RateLimit-Reset", strconv.Itoa(secs))
                 httpx.WriteError(w, r, http.StatusTooManyRequests,
-                    "RATE_LIMIT_EXCEEDED", "Too many requests, retry later")
+                    "RATE_LIMITED", "Too many requests, retry later")
                 return
             }
             next.ServeHTTP(w, r)

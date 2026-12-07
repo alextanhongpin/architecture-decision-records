@@ -45,10 +45,10 @@ package user
 
 const Namespace = "authsvc.user"
 
-var ErrNotFound = errors.New(errors.ErrCodeNotFound, "user does not exist").In(Namespace)
+var ErrNotFound = apperr.New("USER_NOT_FOUND", "user does not exist", apperr.ErrNotFound).In(Namespace)
 
 // boundary
-var appErr *errors.Error
+var appErr *apperr.Error
 if errors.As(err, &appErr) {
 	logger.ErrorContext(ctx, "request failed",
 		"error", err, "code", appErr.Code, "error_namespace", appErr.Namespace)

@@ -300,7 +300,7 @@ func (WelcomeEmailHook) Run(ctx context.Context, tx dapp.DBTX, _ string, data an
 
 For idempotent endpoints, handlers read the key from the `Idempotency-Key` header and call
 `idempotency.Execute(ctx, key, requestHash, fn)`. The component stores the response for 24 h and
-returns `422 IDEMPOTENCY_KEY_REUSED` when the same key arrives with a different payload
+returns `422 IDEMPOTENCY_KEY_MISMATCH` when the same key arrives with a different payload
 ([ADR database-011](011-idempotency.md)).
 
 ## Consequences

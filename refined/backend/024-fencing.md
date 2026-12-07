@@ -29,7 +29,8 @@ fencing token, and the protected resource MUST enforce it.
 ### Rules
 
 1. **Token issuance.** Acquiring a lock atomically increments a per-resource counter and stores the
-   token as the lock value (one Lua script). Keys follow ADR backend-035 (reserved `lock` namespace) and share a hash tag:
+   token as the lock value (one Lua script). The fencing token is unique, so it also serves as the
+   owner token that [ADR golang-009](../golang/009-distributed-lock.md) requires for safe release/extend. Keys follow ADR backend-035 (reserved `lock` namespace) and share a hash tag:
    `<env>:<service>:lock:{<entity>-<id>}` (TTL = operation timeout) and
    `<env>:<service>:lock:{<entity>-<id>}:fence` (TTL much longer than any lock, e.g. 7 days).
    If the counter is ever lost, the resource-side guard (rule 2) still rejects low tokens; for

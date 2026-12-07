@@ -89,7 +89,7 @@ top-level members: `data`, `error`, `meta` and (for collections) `pagination`. A
 | `FORBIDDEN` | 403 | Authenticated but not allowed |
 | `NOT_FOUND` | 404 | Resource does not exist (or is hidden) |
 | `CONFLICT` | 409 | State conflict, e.g. unique violation |
-| `IDEMPOTENCY_KEY_REUSED` | 422 | Same `Idempotency-Key`, different payload (ADR database-011) |
+| `IDEMPOTENCY_KEY_MISMATCH` | 422 | Same `Idempotency-Key`, different payload (ADR database-011) |
 | `RATE_LIMITED` | 429 | Rate limit exceeded; `Retry-After` and `RateLimit-*` headers set (ADR backend-004) |
 | `INTERNAL_ERROR` | 500 | Unexpected failure |
 | `SERVICE_UNAVAILABLE` | 503 | Dependency down / load shedding |

@@ -32,7 +32,7 @@ Rules:
 - Limits are measured in **characters (runes)**, never bytes: `char_length` in SQL,
   `utf8.RuneCountInString` in Go.
 - The application **MUST** validate before writing and return a validation error with code
-  `VALIDATION_FAILED` and per-field details ([ADR golang-066](../golang/066-validation-errors.md)).
+  `VALIDATION_ERROR` and per-field details ([ADR golang-066](../golang/066-validation-errors.md)).
   A database `check_violation` (SQLSTATE `23514`) reaching the transport layer is a bug, mapped to
   the same error, and logged.
 - HTTP servers **MUST** also cap request body size (`http.MaxBytesReader`), so oversized payloads
@@ -118,7 +118,7 @@ var (
 	Body     = TextRule{Min: 1, Max: 100_000}
 )
 
-// FieldError is collected into the VALIDATION_FAILED error details.
+// FieldError is collected into the VALIDATION_ERROR error details.
 type FieldError struct {
 	Field   string `json:"field"`
 	Code    string `json:"code"`

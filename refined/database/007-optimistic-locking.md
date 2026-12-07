@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR database-008](../database/008-pessimistic-locking.md), [ADR golang-017](../golang/017-use-locking.md), [ADR golang-009](../golang/009-use-distributed-lock.md), [ADR database-010](../database/010-state-machine.md), [ADR golang-018](../golang/018-errors-management.md)
+- **Supersedes / Related:** [ADR database-008](../database/008-pessimistic-locking.md), [ADR golang-017](../golang/017-locking-strategy.md), [ADR golang-009](../golang/009-distributed-lock.md), [ADR database-010](../database/010-state-machine.md), [ADR golang-018](../golang/018-errors-management.md)
 
 ## Context
 
@@ -16,8 +16,8 @@ Terminology used in all our locking ADRs:
   the version that was read. Conflicts are detected at write time.
 - **Pessimistic locking** ([ADR database-008](../database/008-pessimistic-locking.md)): a lock is
   acquired before reading, so conflicting writers wait or fail fast.
-- **Distributed lock** ([ADR golang-009](../golang/009-use-distributed-lock.md),
-  [ADR golang-017](../golang/017-use-locking.md)): mutual exclusion across processes for work that is
+- **Distributed lock** ([ADR golang-009](../golang/009-distributed-lock.md),
+  [ADR golang-017](../golang/017-locking-strategy.md)): mutual exclusion across processes for work that is
   not a single database row update.
 
 The original ADR had two defects: the version was incremented by both a trigger and the `UPDATE`
@@ -165,7 +165,7 @@ func (h *Handler) UpdateProduct(w http.ResponseWriter, r *http.Request) {
 	}
 	in, err := decodeProductInput(r)
 	if err != nil {
-		h.writeError(w, r, http.StatusBadRequest, "VALIDATION_FAILED", err.Error())
+		h.writeError(w, r, http.StatusBadRequest, "VALIDATION_ERROR", err.Error())
 		return
 	}
 	p := in.toProduct(r.PathValue("id"), expected)
@@ -193,7 +193,7 @@ func (h *Handler) UpdateProduct(w http.ResponseWriter, r *http.Request) {
 | Short server-side transaction on a hot row, conflicts frequent (balances, inventory reservation) | Pessimistic `SELECT ... FOR UPDATE` ([ADR database-008](../database/008-pessimistic-locking.md)) |
 | Single-column arithmetic | Atomic conditional `UPDATE`, no lock or version |
 | Work queue claiming | `FOR UPDATE SKIP LOCKED` ([ADR database-024](../database/024-postgres-job-queue.md)) |
-| Mutual exclusion around non-database work across instances | Distributed lock ([ADR golang-009](../golang/009-use-distributed-lock.md)) |
+| Mutual exclusion around non-database work across instances | Distributed lock ([ADR golang-009](../golang/009-distributed-lock.md)) |
 
 ### Testing
 

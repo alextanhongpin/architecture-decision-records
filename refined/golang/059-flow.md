@@ -2,11 +2,11 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR golang-032](032-use-expvars.md), [ADR backend-002](../backend/002-correlation-id.md), [ADR golang-048](048-logging-errors.md), [ADR golang-041](041-simulate.md)
+- **Supersedes / Related:** [ADR golang-032](032-expvars.md), [ADR backend-002](../backend/002-correlation-id.md), [ADR golang-048](048-logging-errors.md), [ADR golang-041](041-simulate.md)
 
 ## Context
 
-Like `expvar` ([ADR golang-032](032-use-expvars.md)) and `net/http/pprof`, it is valuable to inspect a
+Like `expvar` ([ADR golang-032](032-expvars.md)) and `net/http/pprof`, it is valuable to inspect a
 running service over HTTP: which operations run, how often, how long they take, how often they fail,
 and what a recent request looked like step by step. This helps with debugging, finding bottlenecks
 and understanding business flows without extra infrastructure.

@@ -37,7 +37,7 @@ replay with the same key and the same payload returns the stored response. The s
 | Same key, different request hash | `422 Unprocessable Entity`, code `IDEMPOTENCY_KEY_MISMATCH` |
 | Same key, original request still in progress | `409 Conflict`, code `IDEMPOTENCY_REQUEST_IN_PROGRESS`, with `Retry-After` |
 | Key missing on an endpoint that requires it | `400 Bad Request`, code `IDEMPOTENCY_KEY_REQUIRED` |
-| Key malformed (not 1–255 printable ASCII chars) | `400 Bad Request`, code `VALIDATION_FAILED` |
+| Key malformed (not 1–255 printable ASCII chars) | `400 Bad Request`, code `VALIDATION_ERROR` |
 
 Errors use the standard envelope ([ADR backend-025](../backend/025-json-response.md)).
 
