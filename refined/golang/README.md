@@ -31,6 +31,20 @@ cover the depth where Go needs it.
 | [golang-017](017-locking-strategy.md) | Choosing a Locking Strategy |
 | [golang-018](018-errors-management.md) | Error Management |
 | [golang-019](019-grpc-integration-testing.md) | gRPC Integration Testing with bufconn and Snapshots |
+| [golang-020](020-idempotency.md) | Idempotency in Go Services |
+| [golang-021](021-derived-status.md) | Derived (Computed) Status |
+| [golang-022](022-outbox-pattern.md) | Transactional Outbox (Go API) |
+| [golang-023](023-global-builder.md) | Build Globals Explicitly at the Composition Root |
+| [golang-024](024-concrete-dependencies.md) | Use Concrete Dependencies Over Interfaces for External Services |
+| [golang-025](025-circular-buffer-logs.md) | Request-Scoped Circular Buffer Logs |
+| [golang-026](026-dual-types.md) | Dual Types (Typed Names for Untyped Payloads) |
+| [golang-027](027-retry-mechanism.md) | Retry Mechanism |
+| [golang-028](028-adaptive-vacuum.md) | Adaptive Vacuum for Periodic Cleanup |
+| [golang-029](029-ttl.md) | TTL Expiry for Local Caches |
+| [golang-030](030-events-library.md) | Events Library for Instrumentation |
+| [golang-031](031-dataloader.md) | DataLoader |
+| [golang-032](032-expvars.md) | Expvar for Application Metrics and Debugging |
+| [golang-033](033-custom-types.md) | Custom Types |
 | [golang-034](034-handler-interface.md) | Handler Interface |
 | [golang-035](035-constructor.md) | Constructors |
 | [golang-036](036-batch-idempotency.md) | Batch Idempotency |
@@ -78,6 +92,7 @@ cover the depth where Go needs it.
 | [golang-080](080-error-namespace.md) | Error Namespaces |
 | [golang-083](083-api-server.md) | Writing an API Server |
 | [golang-085](085-container.md) | Centralized Container |
+| [golang-086](086-remove-constructor.md) | Remove Constructors |
 | [golang-088](088-working-with-forms.md) | Working With Forms |
 | [golang-089](089-grouping.md) | Grouping Structs by Feature |
 | [golang-090](090-with-options.md) | Derived Instances With `WithOptions` |

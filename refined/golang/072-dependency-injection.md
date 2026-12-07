@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR golang-085](085-container.md) (container package rules), [ADR golang-076](076-public-fields.md), [ADR golang-086](086-remove-constructor.md), [ADR golang-024](024-use-concrete-dependencies.md), [ADR backend-010](../backend/010-config.md), [ADR golang-067](067-test-main.md)
+- **Supersedes / Related:** [ADR golang-085](085-container.md) (container package rules), [ADR golang-076](076-public-fields.md), [ADR golang-086](086-remove-constructor.md), [ADR golang-024](024-concrete-dependencies.md), [ADR backend-010](../backend/010-config.md), [ADR golang-067](067-test-main.md)
 
 ## Context
 

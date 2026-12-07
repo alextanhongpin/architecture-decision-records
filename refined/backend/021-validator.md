@@ -37,8 +37,9 @@ Rules:
 4. Regular expressions are compiled once at package level.
 5. Validation here is **shape-only** (required, length, format, range, enum). Rules needing stored
    state belong to the service layer (ADR backend-020).
-6. Struct-tag reflection validators are not used in new code. Existing code may keep them until it
-   is touched.
+6. Struct-tag reflection validators are not used for new *request* validation. Existing handlers
+   may keep them until touched. Startup configuration validation is out of scope and keeps
+   `go-playground/validator` tags as decided in [ADR backend-010](010-config.md).
 
 ### Package
 
@@ -257,7 +258,8 @@ Custom, domain-specific rules are plain functions living next to the DTO that us
 ## Alternatives Considered
 
 - **`go-playground/validator` struct tags** — mature and terse, but stringly typed, reflection based,
-  and its errors need translation to our format. Allowed in legacy code only.
+  and its errors need translation to our format. Allowed in legacy handlers and for startup config
+  validation (backend-010), where errors are only logged.
 - **Fluent generic builder** (original proposal) — Go generics cannot return the concrete embedding
   type from shared methods without repeating every method per type; the chain broke at compile time.
   Rejected for plain rule functions.

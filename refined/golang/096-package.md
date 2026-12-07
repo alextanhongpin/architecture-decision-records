@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** Originally numbered golang-063 (duplicate of `063-functional-option`). Related: [ADR golang-063](063-functional-option.md), [ADR golang-090](090-with-options.md), [ADR golang-060](060-context.md), [ADR golang-018](018-errors-management.md), [ADR golang-024](024-use-concrete-dependencies.md)
+- **Supersedes / Related:** Originally numbered golang-063 (duplicate of `063-functional-option`). Related: [ADR golang-063](063-functional-option.md), [ADR golang-090](090-with-options.md), [ADR golang-060](060-context.md), [ADR golang-018](018-errors-management.md), [ADR golang-024](024-concrete-dependencies.md)
 
 ## Context
 

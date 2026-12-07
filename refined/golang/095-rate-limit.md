@@ -55,7 +55,7 @@ Rules:
   fallback is wired with the fallback pattern of [ADR golang-061](061-fallback-pattern.md), and
   the degradation is logged at `warn` with `error`. Abuse-sensitive endpoints (login, OTP,
   password reset) MUST fail closed. Each policy states which one it uses (`FailClosed`).
-- Next to `Allow` (check **and** consume), the limiter MUST offer a side-effect-free `Peek`
+- Next to `Allow` (check **and** consume), the limiter MUST offer a side-effect-free `Peek` (the `Check` of ADR golang-051)
   that returns the same `Result` without consuming budget. It is used for dry-runs
   ([ADR golang-051](051-dry-run.md)) and for showing remaining quota.
 - Fixed-window counters MAY be used for coarse quotas (per day or per month), where boundary
