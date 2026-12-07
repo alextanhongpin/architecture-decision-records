@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** Implements [ADR backend-004](../backend/004-use-rate-limiting.md) for Go services; related [ADR backend-035](../backend/035-redis-naming.md), [ADR golang-018](018-errors-management.md). (Originally numbered golang-047, duplicate of `047-long-running-task-healthcheck`.)
+- **Supersedes / Related:** Implements [ADR backend-004](../backend/004-use-rate-limiting.md) for Go services; related [ADR golang-051](051-dry-run.md), [ADR golang-061](061-fallback-pattern.md), [ADR backend-035](../backend/035-redis-naming.md), [ADR golang-018](018-errors-management.md). (Originally numbered golang-047, duplicate of `047-long-running-task-healthcheck`.)
 
 ## Context
 
@@ -50,9 +50,14 @@ Rules:
   We MUST set `Retry-After` (seconds), `RateLimit-Limit`, `RateLimit-Remaining` and
   `RateLimit-Reset` (seconds until fully replenished). Allowed responses SHOULD carry the
   `RateLimit-*` headers too.
-- If Redis is unavailable the middleware SHOULD fail open (allow, and log at `warn` with
-  `error`) for general endpoints. It MUST fail closed for abuse-sensitive endpoints (login, OTP,
-  password reset). Each policy states which one it uses.
+- If Redis is unavailable, general endpoints SHOULD **fall back to an in-process token bucket**
+  (`golang.org/x/time/rate`, per subject, limit divided by the expected replica count). The
+  fallback is wired with the fallback pattern of [ADR golang-061](061-fallback-pattern.md), and
+  the degradation is logged at `warn` with `error`. Abuse-sensitive endpoints (login, OTP,
+  password reset) MUST fail closed. Each policy states which one it uses (`FailClosed`).
+- Next to `Allow` (check **and** consume), the limiter MUST offer a side-effect-free `Peek`
+  that returns the same `Result` without consuming budget. It is used for dry-runs
+  ([ADR golang-051](051-dry-run.md)) and for showing remaining quota.
 - Fixed-window counters MAY be used for coarse quotas (per day or per month), where boundary
   bursts do not matter.
 - Controlled operations (outbound API clients, workers) SHOULD use `rate.Limiter.Wait(ctx)`,
@@ -66,6 +71,7 @@ Rules:
 -- KEYS[1]: limiter key
 -- ARGV[1]: emission interval in ms (period / limit)
 -- ARGV[2]: burst tolerance in ms (interval * burst)
+-- ARGV[3]: "1" = peek (do not consume)
 -- returns {allowed, remaining, retry_after_ms, reset_after_ms}
 local t        = redis.call('TIME')
 local now      = tonumber(t[1]) * 1000 + math.floor(tonumber(t[2]) / 1000)
@@ -81,7 +87,9 @@ if allow_at > now then
   return {0, 0, allow_at - now, tat - now}
 end
 
-redis.call('SET', KEYS[1], new_tat, 'PX', new_tat - now)
+if ARGV[3] ~= '1' then
+  redis.call('SET', KEYS[1], new_tat, 'PX', new_tat - now)
+end
 local remaining = math.floor((now + tolerance - new_tat) / interval)
 return {1, remaining, 0, new_tat - now}
 ```
@@ -112,8 +120,8 @@ type Policy struct {
 	Name     string
 	Limit    int           // requests per Period
 	Period   time.Duration
-	Burst    int           // bucket capacity (max requests at once); usually == Limit
-	FailOpen bool
+	Burst      int           // bucket capacity (max requests at once); usually == Limit
+	FailClosed bool          // true for abuse-sensitive endpoints
 }
 
 type Result struct {
@@ -129,12 +137,26 @@ type Limiter struct {
 	Prefix string // "<env>:<service>"
 }
 
+// Allow checks and consumes one request.
 func (l *Limiter) Allow(ctx context.Context, p Policy, subject string) (Result, error) {
+	return l.run(ctx, p, subject, false)
+}
+
+// Peek reports what Allow would return without consuming budget (dry-run, quota display).
+func (l *Limiter) Peek(ctx context.Context, p Policy, subject string) (Result, error) {
+	return l.run(ctx, p, subject, true)
+}
+
+func (l *Limiter) run(ctx context.Context, p Policy, subject string, peek bool) (Result, error) {
+	peekArg := "0"
+	if peek {
+		peekArg = "1"
+	}
 	interval := p.Period / time.Duration(p.Limit)
 	key := fmt.Sprintf("%s:ratelimit:%s:%s", l.Prefix, p.Name, subject)
 
 	res, err := gcra.Run(ctx, l.Redis, []string{key},
-		interval.Milliseconds(), (interval * time.Duration(p.Burst)).Milliseconds(),
+		interval.Milliseconds(), (interval * time.Duration(p.Burst)).Milliseconds(), peekArg,
 	).Int64Slice()
 	if err != nil {
 		return Result{}, fmt.Errorf("ratelimit %s: %w", p.Name, err)
@@ -148,16 +170,22 @@ func (l *Limiter) Allow(ctx context.Context, p Policy, subject string) (Result, 
 	}, nil
 }
 
-func Middleware(l *Limiter, p Policy, subject func(*http.Request) string, next http.Handler) http.Handler {
+// Local is the in-process fallback used while Redis is unavailable (ADR golang-061).
+type Local interface {
+	Allow(p Policy, subject string) Result
+}
+
+func Middleware(l *Limiter, local Local, p Policy, subject func(*http.Request) string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		res, err := l.Allow(r.Context(), p, subject(r))
+		key := subject(r)
+		res, err := l.Allow(r.Context(), p, key)
 		if err != nil {
-			slog.WarnContext(r.Context(), "rate limiter unavailable", "policy", p.Name, "error", err)
-			if p.FailOpen {
-				next.ServeHTTP(w, r)
-				return
+			slog.WarnContext(r.Context(), "rate limiter degraded", "policy", p.Name, "error", err)
+			if p.FailClosed {
+				res = Result{Limit: p.Burst, RetryAfter: time.Second}
+			} else {
+				res = local.Allow(p, key)
 			}
-			res = Result{Limit: p.Burst, RetryAfter: time.Second}
 		}
 
 		h := w.Header()
@@ -205,7 +233,7 @@ for _, item := range items {
 
 ### Negative / Trade-offs
 - Every limited request costs a Redis round-trip. Redis is now on the request path, so we need
-  an explicit fail-open/closed policy.
+  an explicit fallback/fail-closed policy. While degraded, local limits are approximate.
 - GCRA is less intuitive than a counter, and the script needs tests (run against a real Redis
   in integration tests).
 - Fixed-window quotas and GCRA limits use different semantics. Each policy must say which one
