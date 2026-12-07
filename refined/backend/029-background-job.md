@@ -45,7 +45,12 @@ Services use the `jobs` package of database-024 unchanged. On top of it, we stan
    releases unfinished leases (golang-005, database-024).
 8. **Handler time limits.** Each job type declares a timeout shorter than the lease; long jobs
    rely on the heartbeat of database-024 and are split into smaller jobs where possible.
-9. **Observability.** Metrics are those of database-024 (`jobs_*`). Logs use `job_id`, `job_type`,
+9. **What we inherit from database-024** (not re-implemented here): columns `job_type`, `payload`,
+   `run_at`; leases (`locked_by`, `locked_until`) with heartbeat, a reaper for expired leases and
+   completion fenced on the lease owner; exhausted or permanent failures stay as rows with
+   `status = 'failed'` (dead letters, replayable); `LISTEN/NOTIFY` wakes idle workers, with polling
+   as fallback.
+10. **Observability.** Metrics are those of database-024 (`jobs_*`). Logs use `job_id`, `job_type`,
    `queue`, `attempt` and the enqueuing `request_id` from job metadata, and are written once by the
    worker loop, not by handlers that also return the error.
 

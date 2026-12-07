@@ -32,7 +32,7 @@ and corrects for multiple comparisons.
 | Parameter | Standard |
 |---|---|
 | Unit of randomization | User (logged-in ID; stable anonymous ID before login) |
-| Assignment | Deterministic hash of `experiment_id:user_id`, sticky for the experiment's life |
+| Assignment | Deterministic hash of `experiment_id:user_id` into 10,000 buckets, sticky for the experiment's life (implemented by architecture-012) |
 | Variant weights | Integer percentages summing to exactly 100, fixed for the experiment's life (same scale as architecture-012) |
 | Significance level | α = 0.05, two-sided |
 | Power | 1 − β = 0.80 |
@@ -42,7 +42,7 @@ and corrects for multiple comparisons.
 | Metric unit | Distinct users converting within the analysis window after assignment (default 7 days) |
 | Primary metrics | Exactly one; others are secondary (exploratory) or guardrails |
 | Multiple comparisons | > 1 treatment arm or > 1 confirmatory metric: Holm–Bonferroni |
-| Sample ratio mismatch | χ² test on assignment counts; p < 0.001 invalidates the experiment |
+| Sample ratio mismatch | Automatic χ² test of exposure counts against configured weights (run by the architecture-012 platform); p < 0.001 invalidates results until explained |
 | Peeking | Not allowed for decisions under fixed horizon (see below) |
 
 ### Rules
