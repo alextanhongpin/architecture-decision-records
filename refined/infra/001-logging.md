@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR backend-013](../backend/013-logging.md) (application logging, owner), [ADR infra-005](005-error-tags.md), [ADR team-003](003-on-call.md)
+- **Supersedes / Related:** [ADR backend-013](../backend/013-logging.md) (application logging, owner), [ADR infra-005](005-error-tags.md), [ADR team-003](../team/003-on-call.md)
 
 ## Context
 
