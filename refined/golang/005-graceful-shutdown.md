@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR golang-007](007-timeouts.md), [ADR backend-005](../backend/005-healthcheck.md), [ADR golang-062](062-zero-downtime.md)
+- **Supersedes / Related:** [ADR golang-007](007-timeouts.md), [ADR backend-005](../backend/005-use-healthcheck.md), [ADR golang-062](062-zero-downtime.md)
 
 ## Context
 
@@ -41,7 +41,7 @@ Rules:
   safely abandon, relying on job leases/visibility timeouts) the current job. Jobs MUST be
   idempotent because a job interrupted by `SIGKILL` will be retried.
 - Channels are closed only by their sole sender, after all producers have stopped.
-- Probes follow [ADR backend-005](../backend/005-healthcheck.md): `/livez` for liveness, `/readyz`
+- Probes follow [ADR backend-005](../backend/005-use-healthcheck.md): `/livez` for liveness, `/readyz`
   for readiness. Liveness MUST NOT depend on dependencies.
 - Images use immutable version tags, never `latest`.
 - If a forced stop is needed after the budget, call `srv.Close()` and log the abandoned work.

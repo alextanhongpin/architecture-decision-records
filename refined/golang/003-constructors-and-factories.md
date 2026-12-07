@@ -47,7 +47,7 @@ Rules:
 5. **Builder** only when construction is genuinely multi-step or must be validated as a whole at
    `Build()`. A builder MUST validate in `Build() (T, error)` and MUST NOT be shared across
    goroutines. Do not use a builder as a substitute for an options struct.
-6. **Functional options** follow [ADR golang-063](063-functional-options.md); within application
+6. **Functional options** follow [ADR golang-063](063-functional-option.md); within application
    code we prefer an options struct.
 7. Getters/setters for plain data are not used; expose fields instead and protect behavior with
    interfaces.
