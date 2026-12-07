@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** Implements [ADR architecture-003](../architecture/003-background-job.md) (when and why) on top of [ADR database-024](../database/024-postgres-job-queue.md) (owner: schema, SQL, `jobs` package, leases, retries). Related: [ADR database-023](../database/023-processing-outbox.md) (outbox), [ADR backend-030](030-notification-system.md), [ADR backend-033](033-webhook-design.md), [ADR golang-005](../golang/005-graceful-shutdown.md), [ADR backend-026](026-red-monitoring.md)
+- **Supersedes / Related:** Implements [ADR architecture-003](../architecture/003-background-job.md) (when and why) on top of [ADR database-024](../database/024-postgres-job-queue.md) (owner: schema, SQL, `jobs` package, leases, retries). Related: [ADR architecture-010](../architecture/010-cron-job.md) (recurring jobs), [ADR database-023](../database/023-processing-outbox.md) (outbox), [ADR backend-030](030-notification-system.md), [ADR backend-033](033-webhook-design.md), [ADR golang-005](../golang/005-graceful-shutdown.md), [ADR backend-026](026-red-monitoring.md)
 
 ## Context
 
@@ -50,7 +50,11 @@ Services use the `jobs` package of database-024 unchanged. On top of it, we stan
    completion fenced on the lease owner; exhausted or permanent failures stay as rows with
    `status = 'failed'` (dead letters, replayable); `LISTEN/NOTIFY` wakes idle workers, with polling
    as fallback.
-10. **Observability.** Metrics are those of database-024 (`jobs_*`). Logs use `job_id`, `job_type`,
+10. **Recurring jobs** follow [ADR architecture-010](../architecture/010-cron-job.md): the scheduler
+    claims a `cron_runs(job_name, slot)` row (unique) and enqueues the job in the same
+    transaction. `ExternalID` alone is not enough, because database-024 keeps it unique only among
+    active jobs, so a completed run would not stop a second scheduler from enqueuing the same slot.
+11. **Observability.** Metrics are those of database-024 (`jobs_*`). Logs use `job_id`, `job_type`,
    `queue`, `attempt` and the enqueuing `request_id` from job metadata, and are written once by the
    worker loop, not by handlers that also return the error.
 
