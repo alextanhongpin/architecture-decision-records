@@ -12,7 +12,7 @@ original ADR named its analysis engine `BayesianEngine` but ran a frequentist z-
 the control by the literal ID `"control"` instead of the `IsControl` flag, counted
 conversion *events* (allowing rates above 100%), required only 100 users per arm, and
 allowed variant weights to sum to less than 100%. Related ADRs used different significance
-levels, power targets and weight scales.
+levels and power targets.
 
 **Division of responsibility:** [ADR architecture-012](../architecture/012-ab-testing.md)
 owns the technical platform (deterministic assignment, targeting, feature-flag integration,
@@ -33,7 +33,7 @@ and corrects for multiple comparisons.
 |---|---|
 | Unit of randomization | User (logged-in ID; stable anonymous ID before login) |
 | Assignment | Deterministic hash of `experiment_id:user_id`, sticky for the experiment's life |
-| Variant weights | Fractions in [0, 1] summing to exactly 1.0 (same scale as architecture-012) |
+| Variant weights | Integer percentages summing to exactly 100, fixed for the experiment's life (same scale as architecture-012) |
 | Significance level | α = 0.05, two-sided |
 | Power | 1 − β = 0.80 |
 | MDE | Pre-registered, relative to baseline, chosen as the smallest effect worth shipping |
@@ -174,7 +174,7 @@ GROUP BY a.variant_id;
 ### Lifecycle
 
 `draft → active → (paused) → completed | stopped`. Pre-flight checks before `active`:
-weights sum to 1.0, tracking validated in staging, sample size computed, no conflicting
+weights sum to 100%, tracking validated in staging, sample size computed, no conflicting
 experiment in the same layer. On completion we record the decision (ship, iterate,
 discard) and the learning in the knowledge base ([ADR growth-011](011-product-experimentation.md)).
 

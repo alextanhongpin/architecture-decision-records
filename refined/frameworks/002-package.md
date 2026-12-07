@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR frameworks-003](003-quality.md), [ADR backend-008](../backend/008-use-circuit-breaker.md), [ADR backend-004](../backend/004-use-rate-limiting.md), [ADR golang-018](../golang/018-error-management.md)
+- **Supersedes / Related:** [ADR frameworks-003](003-quality.md), [ADR backend-008](../backend/008-use-circuit-breaker.md), [ADR backend-004](../backend/004-use-rate-limiting.md), [ADR golang-018](../golang/018-errors-management.md)
 
 ## Context
 
