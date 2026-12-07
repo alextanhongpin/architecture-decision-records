@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR golang-004](004-logger-management.md), [ADR golang-032](032-expvar.md), [ADR backend-012](../backend/012-use-metrics.md), [ADR backend-013](../backend/013-logging.md), [ADR golang-026](026-dual-types.md)
+- **Supersedes / Related:** [ADR golang-004](004-logger-management.md), [ADR golang-032](032-expvars.md), [ADR backend-012](../backend/012-use-metrics.md), [ADR backend-013](../backend/013-logging.md), [ADR golang-026](026-dual-types.md)
 
 ## Context
 

@@ -53,14 +53,20 @@ they are also logged once.
   `var ErrUserNotFound = fmt.Errorf("user: not found: %w", apperr.ErrNotFound)`.
 - Alternatively a typed error may implement a behavior interface (`interface{ Temporary() bool }`)
   checked with `errors.As`; we prefer category sentinels for consistency.
-- Error codes are `SCREAMING_SNAKE_CASE` strings (`USER_NOT_FOUND`, `VALIDATION_FAILED`). Codes
+- Error codes are `SCREAMING_SNAKE_CASE` strings (`USER_NOT_FOUND`, `VALIDATION_ERROR`). Codes
   MAY be namespaced by service for cross-service logs (see ADR golang-080).
+
+- Errors that need a stable code use the small `apperr.Error` type: `apperr.New(code, msg)`
+  creates it, it wraps a category sentinel, and it has an optional `Namespace` field (the service
+  or library that owns the error, e.g. `authsvc.user`) set with `In(ns)`, which returns a copy so
+  shared sentinels are never mutated. The namespace is logged as `error_namespace`
+  ([ADR golang-080](080-error-namespace.md)) and never appears in API responses.
 
 **Common error code catalog** (shared across services; domain-specific codes are added per service)
 
 | Code | HTTP | Meaning |
 |---|---|---|
-| `VALIDATION_FAILED` | 422 | Request body/params invalid; `details` lists field errors |
+| `VALIDATION_ERROR` | 422 | Request body/params invalid; `details` lists field errors |
 | `UNAUTHORIZED` | 401 | Missing/invalid credentials |
 | `FORBIDDEN` | 403 | Authenticated but not allowed |
 | `NOT_FOUND` | 404 | Resource does not exist |
@@ -130,6 +136,30 @@ var (
 	ErrRateLimited  = errors.New("rate limited")
 )
 
+type Code string
+
+// Error is a coded error. Namespace is for logs only (error_namespace), never sent to clients.
+type Error struct {
+	Code      Code
+	Message   string
+	Namespace string
+	Kind      error // category sentinel, e.g. ErrNotFound
+}
+
+func New(code Code, msg string, kind error) *Error { return &Error{Code: code, Message: msg, Kind: kind} }
+
+func (e *Error) Error() string { return string(e.Code) + ": " + e.Message }
+func (e *Error) Unwrap() error { return e.Kind }
+
+// Is matches another *Error by code, so a namespaced copy still matches its sentinel.
+func (e *Error) Is(target error) bool {
+	t, ok := target.(*Error)
+	return ok && t.Code == e.Code
+}
+
+// In returns a copy with the namespace set; the receiver is not modified.
+func (e *Error) In(ns string) *Error { c := *e; c.Namespace = ns; return &c }
+
 // FieldError and ValidationError carry per-field details (see ADR golang-066).
 type FieldError struct {
 	Field   string `json:"field"`
@@ -182,7 +212,7 @@ func toHTTP(err error) (int, apiError) {
 	var ve *apperr.ValidationError
 	switch {
 	case errors.As(err, &ve):
-		return http.StatusUnprocessableEntity, apiError{Code: "VALIDATION_FAILED", Message: "request is invalid", Details: ve.Fields}
+		return http.StatusUnprocessableEntity, apiError{Code: "VALIDATION_ERROR", Message: "request is invalid", Details: ve.Fields}
 	case errors.Is(err, apperr.ErrNotFound):
 		return http.StatusNotFound, apiError{Code: "NOT_FOUND", Message: "resource not found"}
 	case errors.Is(err, apperr.ErrConflict):
@@ -206,7 +236,12 @@ func WriteError(w http.ResponseWriter, r *http.Request, logger *slog.Logger, err
 	if status >= 500 {
 		level = slog.LevelError
 	}
-	logger.Log(r.Context(), level, "request failed", "error", err, "status", status, "code", body.Code)
+	attrs := []any{"error", err, "status", status, "code", body.Code}
+	var ae *apperr.Error
+	if errors.As(err, &ae) && ae.Namespace != "" {
+		attrs = append(attrs, "error_namespace", ae.Namespace) // logs only
+	}
+	logger.Log(r.Context(), level, "request failed", attrs...)
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
