@@ -80,7 +80,7 @@ CREATE TABLE products (
     price         NUMERIC(12,2) NOT NULL,
     attributes    JSONB NOT NULL DEFAULT '{}',   -- holds version-specific fields
     data_version  SMALLINT NOT NULL DEFAULT 1,   -- row format
-    version       INTEGER  NOT NULL DEFAULT 1,   -- optimistic lock (database-007)
+    version       BIGINT   NOT NULL DEFAULT 1,   -- optimistic lock (database-007)
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -94,7 +94,7 @@ CREATE TABLE orders (
     reference_format  TEXT NOT NULL DEFAULT 'v3_business'
         CHECK (reference_format IN ('v1_sha_date', 'v2_uuid', 'v3_business')),
     total             NUMERIC(12,2) NOT NULL,
-    version           INTEGER NOT NULL DEFAULT 1,
+    version           BIGINT NOT NULL DEFAULT 1,
     created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (reference_number)
 );
@@ -130,7 +130,7 @@ type Product struct {
 	Price    string // decimal as string to avoid float rounding
 	Currency string
 	Locale   string
-	Version  int // optimistic lock
+	Version  int64 // optimistic lock
 }
 
 type row struct {
@@ -139,7 +139,7 @@ type row struct {
 	Price       string
 	Attributes  []byte
 	DataVersion int
-	Version     int
+	Version     int64
 }
 
 type attrs struct {

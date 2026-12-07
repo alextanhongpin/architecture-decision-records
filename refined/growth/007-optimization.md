@@ -62,7 +62,7 @@ one-off implementation cost.
 
 Example: a change costing $12,000 that saves $2,500/month over 12 months has
 ROI = (2,500 × 12 − 12,000) / 12,000 = 1.5 (150%), payback = 4.8 months, and at a 10%
-annual discount rate (r ≈ 0.00833) NPV ≈ 2,500 × 11.38 − 12,000 ≈ $16,450.
+annual discount rate (r ≈ 0.00833) NPV ≈ 2,500 × 11.37 − 12,000 ≈ $16,436.
 
 ```go
 package optimization

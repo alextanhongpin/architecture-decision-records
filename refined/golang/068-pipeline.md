@@ -195,7 +195,7 @@ defer cancel() // stops every stage if we return early
 ids := source.StreamUserIDs(ctx)             // cursor-paginated generator
 batches := pipeline.Batch(ctx, ids, 100, 16*time.Millisecond)
 results := pipeline.Map(ctx, runtime.NumCPU(), batches,
-	func(ctx context.Context, ids []string) Result[[]User] { return ResultOf(repo.FindByIDs(ctx, ids)) })
+	func(ctx context.Context, ids []string) result.Result[[]User] { return result.Of(repo.FindByIDs(ctx, ids)) })
 
 for r := range results {
 	if r.Err != nil {

@@ -41,17 +41,18 @@ Use a request/reply call instead when the user needs the result immediately; use
 2. **Transactional enqueue.** A job caused by a state change MUST be inserted in the same
    transaction as that change. No "commit, then enqueue".
 3. **Idempotent handlers.** Delivery is at-least-once. Handlers MUST be safe to run twice; use the
-   job's `external_id` (unique) to prevent duplicate enqueues and an idempotency key for external
-   calls.
+   job's `external_id` (unique among active jobs; `ErrJobExists` on conflict) to prevent duplicate
+   enqueues, and an idempotency key for external calls.
 4. **Separate queues, no priorities.** Isolate workloads with named queues and dedicated worker
    pools instead of priority levels (prevents starvation; see database-024).
-5. **Retries** use exponential backoff with jitter up to `max_attempts`. Only retryable errors are
-   retried (timeouts, connection errors, 429/5xx); permanent errors fail immediately. Exhausted
-   jobs are kept in a `failed` state (dead letter) and can be re-enqueued manually.
+5. **Retries** use exponential backoff with jitter up to `max_attempts` (default 5). Only
+   retryable errors are retried (timeouts, connection errors, 429/5xx); for permanent errors the
+   handler returns a wrapped `ErrPermanent` and the job fails immediately. Exhausted jobs stay in
+   the `failed` state (dead letter) and can be replayed manually.
 6. **Timeouts.** Every job runs with a context deadline; every outbound call inside it has its own
-   deadline (ADR golang-007).
-7. **Stuck job recovery.** Jobs locked by a crashed worker are reclaimed after a visibility
-   timeout/lease expiry.
+   deadline ([ADR golang-007](../golang/007-timeouts.md)).
+7. **Stuck job recovery.** Jobs hold a lease; long handlers heartbeat to extend it, and a reaper
+   returns jobs with an expired lease (crashed worker) to `pending`.
 8. **Graceful shutdown.** Workers stop claiming new jobs on SIGTERM and finish (or release) the jobs
    in flight before exiting.
 9. **Small payloads.** Payloads carry IDs and parameters, not large documents; handlers load current
@@ -74,10 +75,9 @@ func (g *signupGateway) CreateUser(ctx context.Context, u User) error {
 	if err := insertUser(ctx, tx, u); err != nil {
 		return fmt.Errorf("insert user: %w", err)
 	}
-	externalID := "welcome:" + u.ID // dedupe key
-	if _, err := g.jobs.EnqueueTx(ctx, tx, "send_welcome_email",
+	if _, err := jobs.Enqueue(ctx, tx, "send_welcome_email",
 		map[string]any{"userId": u.ID},
-		&jobqueue.JobOptions{QueueName: "email", ExternalID: &externalID},
+		jobs.Options{Queue: "emails", ExternalID: "welcome-email:" + u.ID}, // dedupe key
 	); err != nil {
 		return fmt.Errorf("enqueue welcome email: %w", err)
 	}

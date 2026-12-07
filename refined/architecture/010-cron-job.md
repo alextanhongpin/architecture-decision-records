@@ -27,16 +27,18 @@ our canonical Postgres job queue.
 A cron schedule only **enqueues** a job; the Postgres job queue
 ([ADR architecture-003](003-background-job.md), owner
 [ADR database-024](../database/024-postgres-job-queue.md)) **executes** it. Each scheduled
-occurrence is enqueued with a deterministic unique key, so duplicate schedulers cannot create
-duplicate runs and execution gets the queue's retries, timeouts, dead letter and observability for
+occurrence is claimed exactly once through a `cron_runs` row keyed by `(job_name, slot)`, inserted in
+the same transaction as the job, so duplicate schedulers cannot create duplicate runs and execution gets the queue's retries, timeouts, dead letter and observability for
 free.
 
 ### Rules
 
-1. **Enqueue with a slot key.** For each occurrence, enqueue a job with
-   `external_id = "<job_name>:<scheduled_time_utc>"` (e.g. `daily_report:2026-12-06T00:00:00Z`) and
-   `run_at = scheduled_time`. The unique constraint on `external_id` makes enqueueing idempotent, so
-   every replica MAY run the scheduler — no leader election needed.
+1. **Claim the slot, then enqueue.** For each occurrence, insert `(job_name, slot)` into
+   `cron_runs` with `ON CONFLICT DO NOTHING`; only the replica whose insert succeeds enqueues the job
+   (`run_at = slot`, `external_id = "<job_name>:<slot_utc>"`) in the same transaction. A permanent
+   table is needed because the queue's `external_id` is unique only among *active* jobs
+   (database-024), which would allow a slot to be re-enqueued after it completed. Every replica MAY
+   run the scheduler — no leader election needed.
 2. **No distributed locks for scheduling.** If a component truly needs a single leader, use a
    Postgres advisory lock held on a dedicated connection (released automatically when the session
    dies), not a Redis lock with blind TTL renewal.
@@ -59,34 +61,58 @@ free.
 
 ### Schedule registry and enqueuer
 
+```sql
+CREATE TABLE cron_runs (
+    job_name    TEXT        NOT NULL,
+    slot        TIMESTAMPTZ NOT NULL,
+    enqueued_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (job_name, slot)
+);
+```
+
 ```go
 type Schedule struct {
-	Name     string
-	Spec     string        // standard 5-field cron expression
-	Timeout  time.Duration
-	CatchUp  int           // number of missed occurrences to enqueue on startup
+	Name    string
+	Spec    string // standard 5-field cron expression
+	Timeout time.Duration
+	CatchUp int // number of missed occurrences to enqueue on startup
 }
 
 func (s *Scheduler) enqueueDue(ctx context.Context, sch Schedule, slot time.Time) error {
-	externalID := fmt.Sprintf("%s:%s", sch.Name, slot.UTC().Format(time.RFC3339))
-	_, err := s.jobs.Enqueue(ctx, sch.Name,
-		map[string]any{"scheduledFor": slot.UTC()},
-		&jobqueue.JobOptions{QueueName: "cron", ExternalID: &externalID, RunAt: &slot},
-	)
-	if errors.Is(err, jobqueue.ErrDuplicateJob) {
-		return nil // another replica already enqueued this slot
-	}
+	slot = slot.UTC()
+	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
-		return fmt.Errorf("enqueue %s: %w", externalID, err)
+		return fmt.Errorf("begin tx: %w", err)
 	}
-	return nil
+	defer tx.Rollback()
+
+	res, err := tx.ExecContext(ctx,
+		`INSERT INTO cron_runs (job_name, slot) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+		sch.Name, slot)
+	if err != nil {
+		return fmt.Errorf("claim slot: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return nil // another replica already claimed this slot
+	}
+	_, err = jobs.Enqueue(ctx, tx, sch.Name,
+		map[string]any{"scheduledFor": slot},
+		jobs.Options{
+			Queue:      "cron",
+			ExternalID: sch.Name + ":" + slot.Format(time.RFC3339),
+			RunAt:      slot,
+		})
+	if err != nil {
+		return fmt.Errorf("enqueue %s: %w", sch.Name, err)
+	}
+	return tx.Commit()
 }
 ```
 
 ### Handler using the slot
 
 ```go
-func (h *DailyReportHandler) Handle(ctx context.Context, job *jobqueue.Job) error {
+func (h *DailyReportHandler) Handle(ctx context.Context, job jobs.Job) error {
 	var p struct {
 		ScheduledFor time.Time `json:"scheduledFor"`
 	}
@@ -116,7 +142,7 @@ per slot (Kubernetes can start a job twice) and report the same success metric.
 ### Negative / Trade-offs
 
 - Execution depends on the job workers being healthy (monitored via the dead man's switch).
-- Slot keys accumulate in job history (archived by the queue's retention policy).
+- `cron_runs` rows accumulate (pruned after a retention period longer than the catch-up window).
 - Precise-to-the-second execution is not guaranteed (queue polling latency).
 
 ### Anti-patterns
@@ -130,6 +156,6 @@ per slot (Kubernetes can start a job twice) and report the same success metric.
 ## Alternatives Considered
 
 - **Leader election via Redis `SETNX` + TTL renewal** — unsafe renewal, extra moving part. Rejected.
-- **Execution table with `UNIQUE (job_name, execution_date)` and a separate message queue** — the
-  job queue's unique `external_id` provides the same guarantee without a second queue.
+- **Execution table with `UNIQUE (job_name, execution_date)` and a separate message queue** — we
+  keep the unique slot table but drop the second queue; the Postgres job queue executes the work.
 - **External scheduler service** — unnecessary at our scale.
