@@ -34,7 +34,7 @@ for history.
 1. **Normalized format.** Every ADR uses one template (`# ADR <category>-NNN: Title`, a Status /
    Date / Related header, then Context, Decision and Consequences). Status values like `draft`,
    `production`, `pending`, `proposed` and their bold/backtick variants are all now **Accepted**.
-2. **Stubs completed.** About 60 one-line or notes-only drafts are now complete ADRs that build
+2. **Stubs completed.** About 70 short drafts (stubs and notes under 40 lines) are now complete ADRs that build
    on the author's notes.
 3. **Bloat trimmed.** Several 1,000+ line "complete implementation" dumps are cut down to the
    decision, its rationale and the essential code. No distinct decision was dropped.
