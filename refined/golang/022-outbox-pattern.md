@@ -43,6 +43,12 @@ Rules:
   consumers need. Payloads stay small (< 64 KB); large data is referenced by ID.
 - Delivery is at-least-once; consumers deduplicate on event `id` per database-023.
 - Statuses: `pending | published | failed | dead_letter` (owned with database-023).
+- **Relay (summary of database-023):** relays claim due rows with a lease —
+  `UPDATE outbox_events SET locked_by = $relay, locked_until = now() + $lease WHERE id IN
+  (SELECT ... FOR UPDATE SKIP LOCKED) RETURNING ...` — publish outside any transaction, and mark
+  rows `published`/`failed`/`dead_letter` fenced on `locked_by`. Expired leases are reclaimable.
+  Ordering is **per aggregate** (head-of-line by `seq` within `aggregate_type, aggregate_id`);
+  there is no global ordering. Any number of relay instances may run.
 
 ### Schema (migration)
 
@@ -62,9 +68,13 @@ CREATE TABLE outbox_events (
     last_error     text,
     next_retry_at  timestamptz,
     created_at     timestamptz NOT NULL DEFAULT now(),
-    published_at   timestamptz
+    published_at   timestamptz,
+    seq            bigint      GENERATED ALWAYS AS IDENTITY, -- ordering tie-breaker (database-023)
+    locked_by      text,                                     -- relay lease (database-023)
+    locked_until   timestamptz
 );
--- database-023 adds seq, locked_by, locked_until and the relay indexes.
+-- Relay indexes (idx_outbox_due, idx_outbox_aggregate_unpublished, idx_outbox_lease) are
+-- defined in database-023.
 ```
 
 ### Go API
