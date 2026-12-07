@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR docker-002](002-use-scratch-vs-alpine.md), [ADR docker-003](003-use-distroless.md), [ADR golang-005](../golang/005-use-graceful-shutdown.md)
+- **Supersedes / Related:** [ADR docker-002](002-use-scratch-vs-alpine.md), [ADR docker-003](003-use-distroless.md), [ADR golang-005](../golang/005-graceful-shutdown.md)
 
 ## Context
 
@@ -49,7 +49,7 @@ Rules:
   script MUST end with `exec "$@"` (or `exec /app ...`) so the application replaces the shell
   as PID 1.
 - Applications MUST handle `SIGTERM` and shut down gracefully within the termination grace
-  period ([ADR golang-005](../golang/005-use-graceful-shutdown.md)).
+  period ([ADR golang-005](../golang/005-graceful-shutdown.md)).
 - Do not redirect output to files; write logs to stdout/stderr ([ADR infra-001](../infra/001-logging.md)).
 
 Example:

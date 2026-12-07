@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR database-011](../database/011-idempotency.md), [ADR golang-020](020-idempotency.md), [ADR golang-009](009-use-distributed-lock.md), [ADR golang-016](016-saga.md), [ADR database-024](../database/024-postgres-job-queue.md)
+- **Supersedes / Related:** [ADR database-011](../database/011-idempotency.md), [ADR golang-020](020-idempotency.md), [ADR golang-009](009-distributed-lock.md), [ADR golang-016](016-saga.md), [ADR database-024](../database/024-postgres-job-queue.md)
 
 ## Context
 
@@ -59,7 +59,7 @@ Rules:
 4. Processing lifecycle:
    1. Generate the batch key and insert the batch and all items as `pending` in one transaction.
    2. Acquire exclusive ownership of the batch so only one worker processes it, either with a lease
-      lock ([ADR golang-009](009-use-distributed-lock.md)) or by claiming it from the job queue with
+      lock ([ADR golang-009](009-distributed-lock.md)) or by claiming it from the job queue with
       `FOR UPDATE SKIP LOCKED` ([ADR database-024](../database/024-postgres-job-queue.md)).
    3. Execute items one by one (or with bounded concurrency), skipping items already in a terminal
       state.

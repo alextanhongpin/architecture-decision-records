@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR golang-038](038-use-strict-layering.md), [ADR golang-072](072-dependency-injection.md), [ADR golang-085](085-container.md), [ADR golang-077](077-clean-handler.md), [ADR golang-005](005-graceful-shutdown.md), [ADR golang-007](007-timeouts.md), [ADR backend-005](../backend/005-use-healthcheck.md), [ADR backend-010](../backend/010-config.md), [ADR database-006](../database/006-migrations.md)
+- **Supersedes / Related:** [ADR golang-038](038-use-strict-layering.md), [ADR golang-072](072-dependency-injection.md), [ADR golang-085](085-container.md), [ADR golang-077](077-clean-handler.md), [ADR golang-005](005-graceful-shutdown.md), [ADR golang-007](007-timeouts.md), [ADR backend-005](../backend/005-use-healthcheck.md), [ADR backend-010](../backend/010-config.md), [ADR database-006](../database/006-migration.md)
 
 ## Context
 

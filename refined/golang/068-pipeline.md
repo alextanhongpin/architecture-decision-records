@@ -56,7 +56,7 @@ Rules:
 - **Scope:** the package stays small: Generator, Map, Filter, Batch, Distinct, RateLimit,
   Buffer, Tee, Merge (fan-in). Retry, circuit breaking and caching belong inside `fn`, using
   their own packages. Durable or cross-process work uses the job queue
-  ([ADR golang-022](022-outbox-pattern.md), [ADR database-024](../database/024-background-jobs.md)),
+  ([ADR golang-022](022-outbox-pattern.md), [ADR database-024](../database/024-postgres-job-queue.md)),
   not in-memory pipelines.
 
 ```go

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR golang-017](017-locking-strategy.md), [ADR backend-024](../backend/024-fencing.md), [ADR backend-004](../backend/004-rate-limiting.md), [ADR backend-035](../backend/035-redis-naming.md)
+- **Supersedes / Related:** [ADR golang-017](017-locking-strategy.md), [ADR backend-024](../backend/024-fencing.md), [ADR backend-004](../backend/004-use-rate-limiting.md), [ADR backend-035](../backend/035-redis-naming.md)
 
 ## Context
 
@@ -20,7 +20,7 @@ version fixes those points. Choosing *whether* a distributed lock is the right t
 
 ## Decision
 
-We provide one small `lock` package with two backends — Redis (lease with owner token) and
+We provide one small `lock` package (the single Redis lock implementation, using go-redis v9) with two backends — Redis (lease with owner token) and
 Postgres (transaction-scoped advisory lock) — and a `WithLock` helper. Locks are for
 **efficiency** (avoid duplicate work) unless combined with a fencing token checked by the
 resource, which is required whenever correctness depends on exclusivity.
@@ -28,7 +28,7 @@ resource, which is required whenever correctness depends on exclusivity.
 Rules:
 
 - Lock keys follow the Redis naming convention ([ADR backend-035](../backend/035-redis-naming.md)):
-  `<env>:<service>:lock:<resource>:<id>`; they always have a TTL.
+  `<env>:<service>:lock:<id>` (the id names the resource, e.g. `settlement-2026-12-06`); they always have a TTL.
 - Acquire with a random owner token (`SET key token NX PX ttl`). Release and extend only via Lua
   scripts that compare the token (`GET == token`). Use millisecond commands (`PX`, `PEXPIRE`).
 - Every acquisition MUST be bounded by a context deadline ([ADR golang-007](007-timeouts.md)); use
@@ -45,7 +45,7 @@ Rules:
   `pg_advisory_xact_lock` — released automatically at commit/rollback and safe with connection
   pools. Session-level `pg_advisory_lock` MUST NOT be used through `*sql.DB` (lock and unlock may run
   on different pooled connections).
-- Locks MUST NOT be used for rate limiting (use [ADR backend-004](../backend/004-rate-limiting.md))
+- Locks MUST NOT be used for rate limiting (use [ADR backend-004](../backend/004-use-rate-limiting.md))
   or as a substitute for idempotency or database constraints.
 - Redlock (multi-master) is not used; a single Redis primary plus fencing is our standard.
 - Leader election uses the same lease + renew loop; the leader stops leader duties as soon as a
@@ -153,7 +153,7 @@ func (l *Locker) WithLock(ctx context.Context, key string, ttl time.Duration, fn
 Usage — a job that must run on only one replica:
 
 ```go
-err := locker.WithLock(ctx, "prod:billing:lock:settlement:2026-12-06", time.Minute,
+err := locker.WithLock(ctx, "prod:billing:lock:settlement-2026-12-06", time.Minute,
 	func(ctx context.Context, fence int64) error {
 		return settlement.Run(ctx, fence) // writes check fence_token
 	})

@@ -44,7 +44,7 @@ Rules:
    A handler with no meaningful response returns an empty type (e.g. `struct{}`) or a small status
    value rather than introducing a second shape.
 2. `ctx context.Context` MUST be the first parameter. It carries deadlines
-   ([ADR golang-007](007-use-timeout.md)), cancellation and request-scoped values, and it lets the
+   ([ADR golang-007](007-timeouts.md)), cancellation and request-scoped values, and it lets the
    signature evolve without breaking callers.
 3. Naming MUST be consistent: `Do` for operations that return a value and an error, `Exec` for
    operations that return only an error, `Send` for fire-and-forget publishing.

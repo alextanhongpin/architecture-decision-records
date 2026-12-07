@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR golang-008](008-unit-of-work.md), [ADR golang-010](010-domain-layer.md), [ADR golang-024](024-concrete-dependencies.md), [ADR golang-018](018-error-management.md), [ADR database-004](../database/004-dockertest.md)
+- **Supersedes / Related:** [ADR golang-008](008-unit-of-work.md), [ADR golang-010](010-domain-layer.md), [ADR golang-024](024-concrete-dependencies.md), [ADR golang-018](018-errors-management.md), [ADR database-004](../database/004-dockertest.md)
 
 ## Context
 
@@ -36,7 +36,7 @@ Rules:
 - Driver errors are translated at the repository boundary with `errors.Is`/`errors.As`:
   `sql.ErrNoRows` → `domain.ErrUserNotFound`; unique violation (`23505`) →
   `domain.ErrUserAlreadyExists`; everything else is wrapped with `%w` and context
-  ([ADR golang-018](018-error-management.md)).
+  ([ADR golang-018](018-errors-management.md)).
 - Domain entities carry no `json`/`db` tags; mapping to API DTOs happens in the transport layer,
   mapping to rows inside the repository.
 - List methods use keyset (cursor) pagination by default, matching the API envelope's

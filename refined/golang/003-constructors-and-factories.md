@@ -31,7 +31,7 @@ Rules:
    - Naming: `NewT` returns `*T` (or `T` for small value types); variants are named for the
      strategy (`NewUserFromEmail`). We do not use a `Make` prefix.
    - Constructors that can fail MUST return `(T, error)`; errors are domain errors wrapped per
-     [ADR golang-018](018-error-management.md).
+     [ADR golang-018](018-errors-management.md).
    - At most ~3 positional parameters. Beyond that, take an options/config struct with exported,
      named fields and documented defaults.
    - `MustNewT` variants MAY exist only for package-level initialization where failure is a

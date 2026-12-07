@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR golang-044](044-local-vs-remote-state.md), [ADR golang-009](009-use-distributed-lock.md), [ADR golang-050](050-singleflight.md)
+- **Supersedes / Related:** [ADR golang-044](044-local-vs-remote-state.md), [ADR golang-009](009-distributed-lock.md), [ADR golang-050](050-singleflight.md)
 
 ## Context
 
@@ -43,7 +43,7 @@ Rules:
    ([ADR golang-044](044-local-vs-remote-state.md)).
 3. Each `dsync` package MUST document the guarantees it relies on and does not provide (e.g. a Redis
    lock on a single primary is not safe across failover; use fencing tokens for critical sections,
-   [ADR golang-009](009-use-distributed-lock.md)).
+   [ADR golang-009](009-distributed-lock.md)).
 4. Each `dsync` package MUST declare its behavior when the store is unavailable (fail open/closed).
 5. Store clients are injected (e.g. `redis.UniversalClient`, `*pgxpool.Pool`); `dsync` packages never
    create connections or read configuration themselves.

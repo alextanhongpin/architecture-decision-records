@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR golang-007](007-timeouts.md), [ADR golang-027](027-retry-mechanism.md), [ADR backend-008](../backend/008-use-circuit-breaker.md), [ADR golang-024](024-concrete-dependencies.md), [ADR golang-018](018-error-management.md), [ADR golang-039](039-httpreplay.md)
+- **Supersedes / Related:** [ADR golang-007](007-timeouts.md), [ADR golang-027](027-retry-mechanism.md), [ADR backend-008](../backend/008-use-circuit-breaker.md), [ADR golang-024](024-concrete-dependencies.md), [ADR golang-018](018-errors-management.md), [ADR golang-039](039-httpreplay.md)
 
 ## Context
 
@@ -45,7 +45,7 @@ Rules:
 - **Errors:** the adapter translates responses into domain sentinels/typed errors
   (`ErrNotFound`, `ErrConflict`, `*ValidationError`, `ErrUnavailable`) wrapping an `*HTTPError`
   that keeps status, vendor error code and request ID for logs. Callers use `errors.Is/As` and never
-  inspect status codes ([ADR golang-018](018-error-management.md)).
+  inspect status codes ([ADR golang-018](018-errors-management.md)).
 - Always drain and close response bodies; limit body size with `io.LimitReader`.
 - **Pagination:** prefer the vendor's cursor; expose an iterator (`iter.Seq2[T, error]`) if callers
   need all pages.

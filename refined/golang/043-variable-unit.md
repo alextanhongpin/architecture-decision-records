@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR golang-047 (rate limit)](047-rate-limit.md), [ADR backend-004](../backend/004-use-rate-limiting.md), [ADR golang-049](049-semaphore-bulkhead.md)
+- **Supersedes / Related:** [ADR golang-095](095-rate-limit.md), [ADR backend-004](../backend/004-use-rate-limiting.md), [ADR golang-049](049-semaphore-bulkhead.md)
 
 ## Context
 
@@ -51,7 +51,7 @@ Rules:
    cost profile changes.
 5. Typical applications:
    - **Rate limiting:** heavier endpoints consume more of the client's budget
-     ([ADR golang-047 (rate limit)](047-rate-limit.md)); responses still report the remaining budget
+     ([ADR golang-095](095-rate-limit.md)); responses still report the remaining budget
      in `RateLimit-*` headers.
    - **Semaphores/bulkheads:** expensive operations acquire more permits
      ([ADR golang-049](049-semaphore-bulkhead.md)).

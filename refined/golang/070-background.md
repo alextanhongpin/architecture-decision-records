@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR database-024](../database/024-background-jobs.md) (durable jobs, owner), [ADR golang-022](022-outbox-pattern.md), [ADR golang-068](068-pipeline.md), [ADR golang-069](069-dataloader-external-cache.md), [ADR golang-005](005-use-graceful-shutdown.md), [ADR golang-048](048-logging-errors.md)
+- **Supersedes / Related:** [ADR database-024](../database/024-postgres-job-queue.md) (durable jobs, owner), [ADR golang-022](022-outbox-pattern.md), [ADR golang-068](068-pipeline.md), [ADR golang-069](069-dataloader-external-cache.md), [ADR golang-005](005-graceful-shutdown.md), [ADR golang-048](048-logging-errors.md)
 
 ## Context
 

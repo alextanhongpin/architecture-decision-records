@@ -33,9 +33,13 @@ Rules:
   `*TransitionError` (wrapping `ErrInvalidTransition`) for disallowed moves.
 - Business guards that need only aggregate data run inside the transition method; guards needing
   I/O (inventory, payment status) run in the application service *before* calling it.
-- Concurrency control is **optimistic locking** on a `version` column
-  ([ADR database-007](../database/007-optimistic-locking.md)); a conflict returns
-  `ErrConcurrentUpdate` and the caller may reload and retry. No distributed lock per transition.
+- Concurrency control is a **conditional status update**
+  (`UPDATE ... SET status = $to, version = version + 1 WHERE id = $id AND status = $from AND version = $v`,
+  see [ADR database-007](../database/007-optimistic-locking.md)); zero affected rows returns
+  `ErrConcurrentUpdate` and the caller may reload and retry. The conditional update is the
+  correctness guarantee; a distributed lock is optional and never a substitute.
+- Transport error codes: disallowed transition → `422 INVALID_STATE_TRANSITION`; concurrent
+  modification → `409 STATE_CONFLICT` (mapped per [ADR golang-018](018-errors-management.md)).
 - Every transition writes a row to `<entity>_status_history` (from, to, reason, actor, at) and an
   outbox event ([ADR golang-022](022-outbox-pattern.md)) in the same transaction.
 - Transitions are idempotent: requesting the current state again is a no-op, not an error, when
@@ -121,7 +125,7 @@ func (s *OrderApp) Ship(ctx context.Context, id, reason string) error {
 		if err := o.TransitionTo(order.StatusShipped, reason, s.Clock.Now()); err != nil {
 			return err
 		}
-		// UPDATE ... SET status=$1, version=version+1 WHERE id=$2 AND version=$3
+		// UPDATE ... SET status=$to, version=version+1 WHERE id=$id AND status=$from AND version=$v
 		// + INSERT INTO order_status_history; returns ErrConcurrentUpdate on 0 rows.
 		if err := s.Orders.Save(ctx, o); err != nil {
 			return err

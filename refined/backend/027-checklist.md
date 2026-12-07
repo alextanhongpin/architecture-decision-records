@@ -48,8 +48,8 @@ contains no code; examples live in the linked ADRs.
 
 ### 3. Data
 
-- [ ] Migrations are plain SQL, forward-only, run as a separate pipeline step before deploy
-      ([database-006](../database/006-migration.md)).
+- [ ] Migrations are plain SQL, forward-only, run as a separate pipeline step before deploy (golang-migrate in a
+      Kubernetes Job), never on application start ([database-006](../database/006-migration.md)).
 - [ ] Connection pool limits and statement timeouts are configured.
 - [ ] Redis keys follow [backend-035](035-redis-naming.md) and have TTLs; caching follows
       [backend-018](018-cache.md).

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR golang-002](002-data-types-and-package-organization.md), [ADR golang-013](013-state-machine.md), [ADR golang-033](033-custom-types.md), [ADR golang-018](018-error-management.md)
+- **Supersedes / Related:** [ADR golang-002](002-data-types-and-package-organization.md), [ADR golang-013](013-state-machine.md), [ADR golang-033](033-custom-types.md), [ADR golang-018](018-errors-management.md)
 
 ## Context
 
@@ -14,7 +14,7 @@ The original ADR had several conflicts: it redefined HTTP status codes in a cust
 package (shadowing `net/http`), mapped error codes to HTTP statuses inside an `errors` package
 (contradicting "map to HTTP at the transport layer only"), defined timeout and rate-limit
 constants (owned by config and by [ADR golang-007](007-timeouts.md) /
-[ADR backend-004](../backend/004-rate-limiting.md)), used `X-RateLimit-*` headers (canonical is
+[ADR backend-004](../backend/004-use-rate-limiting.md)), used `X-RateLimit-*` headers (canonical is
 `RateLimit-*`), and hard-coded per-environment database and campaign settings as Go functions
 instead of configuration.
 
@@ -41,7 +41,7 @@ Rules:
 - Behavior that depends on the value (e.g. `RequiresVerification()`) MAY be a method on the
   enum; state transitions belong to the state machine ([ADR golang-013](013-state-machine.md)).
 - Error codes are `SCREAMING_SNAKE_CASE` typed constants owned by the error package of the domain
-  ([ADR golang-018](018-error-management.md)); HTTP mapping happens in the transport layer.
+  ([ADR golang-018](018-errors-management.md)); HTTP mapping happens in the transport layer.
 - Environment-dependent values (pool sizes, timeouts, limits, campaign dates, feature-flag
   defaults) are configuration parsed at startup ([ADR backend-010](../backend/010-config.md)). Code
   MAY hold a documented `Default…` constant used when config omits a value.

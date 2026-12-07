@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR golang-093](093-test-suite.md), [ADR golang-072](072-dependency-injection.md), [ADR database-006](../database/006-migrations.md) (migrations), [ADR database-004](../database/004-dockertest.md)
+- **Supersedes / Related:** [ADR golang-093](093-test-suite.md), [ADR golang-072](072-dependency-injection.md), [ADR database-006](../database/006-migration.md) (migrations), [ADR database-004](../database/004-dockertest.md)
 
 ## Context
 

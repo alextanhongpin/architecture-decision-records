@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** Related: [ADR backend-035](035-redis-naming.md) (key names), [ADR database-011](../database/011-idempotency.md) (idempotency), [ADR database-007](../database/007-optimistic-locking.md) (optimistic locking), [ADR database-008](../database/008-pessimistic-locking.md) (pessimistic locking), [ADR backend-022](022-thundering-herd.md) (cross-instance coalescing)
+- **Supersedes / Related:** Related: [ADR golang-009](../golang/009-distributed-lock.md) (Go lock implementation), [ADR backend-035](035-redis-naming.md) (key names), [ADR database-011](../database/011-idempotency.md) (idempotency), [ADR database-007](../database/007-optimistic-locking.md) (optimistic locking), [ADR database-008](../database/008-pessimistic-locking.md) (pessimistic locking), [ADR backend-022](022-thundering-herd.md) (cross-instance coalescing)
 
 ## Context
 
@@ -29,9 +29,9 @@ fencing token, and the protected resource MUST enforce it.
 ### Rules
 
 1. **Token issuance.** Acquiring a lock atomically increments a per-resource counter and stores the
-   token as the lock value (one Lua script). Keys follow ADR backend-035 and share a hash tag:
-   `<env>:<service>:{<entity>:<id>}:lock` (TTL = operation timeout) and
-   `<env>:<service>:{<entity>:<id>}:fence` (TTL much longer than any lock, e.g. 7 days).
+   token as the lock value (one Lua script). Keys follow ADR backend-035 (reserved `lock` namespace) and share a hash tag:
+   `<env>:<service>:lock:{<entity>-<id>}` (TTL = operation timeout) and
+   `<env>:<service>:lock:{<entity>-<id>}:fence` (TTL much longer than any lock, e.g. 7 days).
    If the counter is ever lost, the resource-side guard (rule 2) still rejects low tokens; for
    long-lived resources the counter is re-seeded from the stored maximum `fence_token`.
 2. **Enforcement at the resource.** The write carries the token and is conditional on it:
@@ -140,9 +140,8 @@ func (r *InvoiceRepo) Finalize(ctx context.Context, id string, total int64, toke
 
 ```go
 keys := rediskey.New(cfg.Env, "billing")
-// prod:billing:{invoice:42}:lock and prod:billing:{invoice:42}:fence share one cluster slot.
-lock, err := fencing.Acquire(ctx, rdb,
-	keys.Key("{invoice:"+id+"}", "lock"), keys.Key("{invoice:"+id+"}", "fence"), 30*time.Second)
+// prod:billing:lock:{invoice-42} and prod:billing:lock:{invoice-42}:fence share one cluster slot.
+lock, err := fencing.Acquire(ctx, rdb, keys.Lock("invoice", id), keys.Fence("invoice", id), 30*time.Second)
 if errors.Is(err, fencing.ErrLocked) {
 	return ErrBusy // caller retries later with backoff
 }

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** Merges golang-065 (Distributed vs Local State). Related: [ADR golang-046](046-distributed-store.md), [ADR golang-042](042-cache-patterns.md), [ADR golang-047 (rate limit)](047-rate-limit.md), [ADR backend-004](../backend/004-use-rate-limiting.md), [ADR backend-008](../backend/008-use-circuit-breaker.md), [ADR backend-035](../backend/035-redis-naming.md), [ADR golang-061](061-fallback-pattern.md)
+- **Supersedes / Related:** Merges golang-065 (Distributed vs Local State). Related: [ADR golang-046](046-distributed-store.md), [ADR golang-042](042-cache-patterns.md), [ADR golang-095](095-rate-limit.md), [ADR backend-004](../backend/004-use-rate-limiting.md), [ADR backend-008](../backend/008-use-circuit-breaker.md), [ADR backend-035](../backend/035-redis-naming.md), [ADR golang-061](061-fallback-pattern.md)
 
 ## Context
 
@@ -104,7 +104,7 @@ func (c *RedisCounter) Get(ctx context.Context) (int64, error) {
 ```
 
 Distributed rate limiting uses the token bucket / GCRA Lua script defined in
-[ADR golang-047 (rate limit)](047-rate-limit.md); circuit breaker semantics follow
+[ADR golang-095](095-rate-limit.md); circuit breaker semantics follow
 [ADR backend-008](../backend/008-use-circuit-breaker.md). We do not maintain separate
 implementations here.
 

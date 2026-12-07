@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR golang-095 (rate limit)](095-rate-limit.md), [ADR golang-038](038-use-strict-layering.md)
+- **Supersedes / Related:** [ADR golang-095](095-rate-limit.md), [ADR golang-038](038-use-strict-layering.md)
 
 ## Context
 
@@ -32,7 +32,7 @@ Rules:
    `meta.dryRun: true`, and the events that would be published in `meta.events`.
 3. **Packages:** stateful primitives expose a separate, side-effect-free method instead of a boolean
    flag, e.g. a rate limiter offers `Check`/`Peek` (returns allowed, remaining and retry-after
-   without consuming) next to `Allow` ([ADR golang-095 (rate limit)](095-rate-limit.md)).
+   without consuming) next to `Allow` ([ADR golang-095](095-rate-limit.md)).
 4. **Implementation:** the application service runs the full flow, but writes go to a unit of work
    that is rolled back (database) and publishers/external gateways are replaced by recorders that
    collect what would have been sent. Dry run MUST NOT be implemented as scattered

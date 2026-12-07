@@ -10,7 +10,7 @@ Request and form validation must produce messages that clients can show next to 
 field. Earlier attempts in the original note tried several approaches: a map of field to
 message, assertion structs, generic `Required`/`Optional` helpers, and nested result objects.
 They kept tying field names to validation logic, which meant duplicating the same rule for
-every field. The note also left a "TODO: nested objects/arrays" and switched between
+every field. The note also left nested objects and arrays as an open to-do, and switched between
 `map[string]string` and `map[string][]string` without deciding.
 
 ## Decision
@@ -30,7 +30,7 @@ Rules:
     applies its rules;
   - `Optional(value, rules...)`, which skips its rules on the zero value.
 - Field paths are **flattened** and use the request's JSON field names (`camelCase`, see
-  [ADR backend-001](../backend/001-camel-case-json.md)). Nested fields use dots and arrays use
+  [ADR backend-001](../backend/001-use-camel-case-for-rest-response.md)). Nested fields use dots and arrays use
   indexes: `address.postalCode`, `items[3].quantity`. Flattening avoids gaps when only some
   array elements are invalid.
 - Empty results are filtered out. A valid request yields an empty map.

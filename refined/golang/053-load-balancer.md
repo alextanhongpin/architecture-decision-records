@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR backend-014](../backend/014-autoswitch.md), [ADR backend-008](../backend/008-use-circuit-breaker.md), [ADR golang-095 (rate limit)](095-rate-limit.md)
+- **Supersedes / Related:** [ADR backend-014](../backend/014-autoswitch.md), [ADR backend-008](../backend/008-use-circuit-breaker.md), [ADR golang-095](095-rate-limit.md)
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** Owner of the "Redis key naming" canonical decision. [ADR database-012](../database/012-redis-convention.md) aligns. Related: [ADR backend-004](004-rate-limiting.md), [ADR backend-018](018-cache.md), [ADR backend-024](024-fencing.md), [ADR backend-034](034-auth-token.md), [ADR database-011](../database/011-idempotency.md)
+- **Supersedes / Related:** Owner of the "Redis key naming" canonical decision. [ADR database-012](../database/012-redis-convention.md) aligns. Related: [ADR backend-004](004-use-rate-limiting.md), [ADR golang-009](../golang/009-distributed-lock.md), [ADR backend-018](018-cache.md), [ADR backend-024](024-fencing.md), [ADR backend-034](034-auth-token.md), [ADR database-011](../database/011-idempotency.md)
 
 ## Context
 
@@ -33,9 +33,9 @@ unless an exception is documented next to the builder method.
 |---|---|---|
 | `env` | Deployment environment | `prod`, `staging`, `dev`, `test` |
 | `service` | Owning service (who may write and delete it) | `orders`, `auth`, `catalog` |
-| `entity` | The thing the value describes, singular noun | `user`, `order`, `session`, `idempotency` |
-| `id` | Identifier of that entity | `123`, `5f1c…`, a hashed value |
-| `attr` | Optional facet or purpose of the key | `profile`, `cart`, `lock`, `fence`, `ratelimit` |
+| `entity` | The thing the value describes (singular noun), or a reserved purpose namespace | `user`, `order`; reserved: `session`, `lock`, `ratelimit`, `idempotency`, `token` |
+| `id` | Identifier of that entity; for reserved namespaces, the subject (`<entity>-<id>`) | `123`, `user-123`, `invoice-42`, a hashed value |
+| `attr` | Optional facet of the key | `profile`, `cart`, `fence` |
 
 ### Rules
 
@@ -53,15 +53,19 @@ unless an exception is documented next to the builder method.
    |---|---|---|
    | Cached entity | `prod:catalog:product:123` | minutes, with jitter (ADR backend-018, backend-022) |
    | Session | `prod:auth:session:<sessionId>` | session lifetime (ADR backend-034) |
-   | Rate-limit state | `prod:api:user:123:ratelimit` | window / bucket refill time (ADR backend-004) |
-   | Lock | `prod:billing:invoice:42:lock` | operation timeout (ADR backend-024) |
-   | Fencing counter | `prod:billing:invoice:42:fence` | longer than any lock holder, e.g. 7 days |
+   | Rate-limit state | `prod:api:ratelimit:user-123` | window / bucket refill time (ADR backend-004) |
+   | One-time token | `prod:auth:token:password-reset:<tokenHash>` | token lifetime |
    | Idempotency record | `prod:payments:idempotency:<keyHash>` | 24 h (ADR database-011) |
-   | Short-lived token | `prod:auth:password_reset:<tokenHash>` | token lifetime |
+   | Lock | `prod:billing:lock:invoice-42` | operation timeout (ADR golang-009, backend-024) |
+   | Fencing counter | `prod:billing:lock:invoice-42:fence` | longer than any lock holder, e.g. 7 days |
+
+   The reserved purpose namespaces `session`, `lock`, `ratelimit`, `idempotency` and `token` are
+   shared with [ADR database-012](../database/012-redis-convention.md); domain entities never use
+   these names.
 
 5. **Redis Cluster.** Keys that must be used together in one multi-key command or Lua script MAY
-   wrap `entity:id` in a hash tag so they land in the same slot:
-   `prod:billing:{invoice:42}:lock`, `prod:billing:{invoice:42}:fence`.
+   wrap the `id` segment in a hash tag so they land in the same slot:
+   `prod:billing:lock:{invoice-42}` and `prod:billing:lock:{invoice-42}:fence`.
 6. **Pub/Sub channels and streams** use the same scheme, with the event as `attr`:
    `prod:orders:order:events`.
 7. **No `KEYS` in application code.** Use `SCAN` with a `MATCH` pattern and `COUNT` for tooling,
@@ -104,9 +108,12 @@ func Hash(v string) string {
 func (b Builder) User(id string) string          { return b.Key("user", id) }             // TTL: 15m
 func (b Builder) UserCart(id string) string      { return b.Key("user", id, "cart") }     // TTL: 7d
 func (b Builder) Session(id string) string       { return b.Key("session", id) }          // TTL: session lifetime
-func (b Builder) Lock(entity, id string) string  { return b.Key(entity, id, "lock") }     // TTL: op timeout
-func (b Builder) Fence(entity, id string) string { return b.Key(entity, id, "fence") }    // TTL: 7d
+func (b Builder) RateLimit(subject string) string { return b.Key("ratelimit", subject) } // TTL: window
 func (b Builder) Idempotency(k string) string    { return b.Key("idempotency", Hash(k)) } // TTL: 24h
+
+// Lock and Fence share a hash tag so one Lua script can touch both (backend-024).
+func (b Builder) Lock(entity, id string) string  { return b.Key("lock", "{"+entity+"-"+id+"}") }          // TTL: op timeout
+func (b Builder) Fence(entity, id string) string { return b.Key("lock", "{"+entity+"-"+id+"}", "fence") } // TTL: 7d
 ```
 
 Usage:

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR golang-006](006-repository-pattern.md), [ADR golang-008](008-unit-of-work.md), [ADR golang-018](018-error-management.md), [ADR golang-033](033-custom-types.md), [ADR golang-022](022-outbox-pattern.md)
+- **Supersedes / Related:** [ADR golang-006](006-repository-pattern.md), [ADR golang-008](008-unit-of-work.md), [ADR golang-018](018-errors-management.md), [ADR golang-033](033-custom-types.md), [ADR golang-022](022-outbox-pattern.md)
 
 ## Context
 
@@ -42,7 +42,7 @@ Rules:
 - **Time** is passed in (`now time.Time`) or obtained from an injected clock; domain code does not
   call `time.Now()`.
 - **Domain errors** are package-level sentinels or typed errors
-  ([ADR golang-018](018-error-management.md)), e.g. `user.ErrDeactivated`.
+  ([ADR golang-018](018-errors-management.md)), e.g. `user.ErrDeactivated`.
 - **Domain events** are recorded on the aggregate (`Events()`), and the application service writes
   them to the outbox in the same transaction ([ADR golang-022](022-outbox-pattern.md)). Events carry
   the aggregate version after the change.

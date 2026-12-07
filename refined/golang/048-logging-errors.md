@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** [ADR backend-013](../backend/013-logging.md), [ADR golang-018](018-errors-management.md), [ADR golang-038](038-use-strict-layering.md), [ADR backend-002](../backend/002-use-correlation-id.md)
+- **Supersedes / Related:** [ADR backend-013](../backend/013-logging.md), [ADR golang-018](018-errors-management.md), [ADR golang-038](038-use-strict-layering.md), [ADR backend-002](../backend/002-correlation-id.md)
 
 ## Context
 
@@ -50,7 +50,7 @@ Rules:
 5. Log keys are `snake_case`. Every error log line MUST carry the standard keys `ts, level, msg,
    service, env, request_id, trace_id, error`, plus `version` (build version, to tell whether an
    error is specific to a release). `request_id` comes from the `X-Request-ID` propagated through
-   `context.Context` ([ADR backend-002](../backend/002-use-correlation-id.md)); use the
+   `context.Context` ([ADR backend-002](../backend/002-correlation-id.md)); use the
    `*Context` slog methods so a context-aware handler can add it.
 6. Stack traces SHOULD be attached for unexpected errors only (key `stack_trace`), e.g. by capturing
    the stack in the boundary middleware for 5xx/panics; they are not added to every wrapped error.

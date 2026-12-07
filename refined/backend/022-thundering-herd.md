@@ -33,7 +33,7 @@ how they fit together.
 - In-process, concurrent misses for the same key are deduplicated with
   `golang.org/x/sync/singleflight` (ADR golang-050). We do not maintain our own implementation.
 - Across instances, rebuilding very hot keys MAY take a short Redis lock (`SET NX PX`, key
-  `<env>:<service>:<entity>:<id>:lock`, ADR backend-035); losers serve stale data or wait briefly.
+  `<env>:<service>:lock:<entity>-<id>`, ADR backend-035); losers serve stale data or wait briefly.
 - Singleflight calls use the caller's context via `DoChan` so a waiting request can still time out.
 
 ```go

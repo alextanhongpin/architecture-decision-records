@@ -2,14 +2,14 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** Implements [ADR backend-004](../backend/004-rate-limiting.md) for Go services; related [ADR backend-035](../backend/035-redis-naming.md), [ADR golang-018](018-errors-management.md). (Originally numbered golang-047, duplicate of `047-long-running-task-healthcheck`.)
+- **Supersedes / Related:** Implements [ADR backend-004](../backend/004-use-rate-limiting.md) for Go services; related [ADR backend-035](../backend/035-redis-naming.md), [ADR golang-018](018-errors-management.md). (Originally numbered golang-047, duplicate of `047-long-running-task-healthcheck`.)
 
 ## Context
 
 Rate limiting protects our services from abuse and keeps resource usage fair. The original
 draft explored several algorithms (fixed window, "fixed rate window", leaky bucket, token
 bucket, GCRA) without settling on one, and concluded that a fixed window is enough to protect
-an endpoint. That conflicts with [ADR backend-004](../backend/004-rate-limiting.md), which
+an endpoint. That conflicts with [ADR backend-004](../backend/004-use-rate-limiting.md), which
 makes token bucket / GCRA in Redis the default for distributed limits.
 
 Forces we observed while comparing algorithms:
