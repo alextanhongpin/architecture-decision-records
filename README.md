@@ -2,6 +2,8 @@
 
 My own personal ADR.
 
+> **The reviewed, de-duplicated and accepted ADRs live in [`refined/`](refined/README.md).** The category folders below are the original drafts, kept for history.
+
 
 ## Why
 
