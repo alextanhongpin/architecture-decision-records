@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** Related: [ADR backend-020](020-business-logic.md) (where validation belongs), [ADR backend-025](025-json-response.md) (`VALIDATION_FAILED` envelope), [ADR backend-028](028-url-query.md) (query parameter validation)
+- **Supersedes / Related:** Related: [ADR backend-020](020-business-logic.md) (where validation belongs), [ADR backend-025](025-json-response.md) (`VALIDATION_ERROR` envelope), [ADR backend-028](028-url-query.md) (query parameter validation)
 
 ## Context
 
@@ -29,7 +29,7 @@ otherwise. `Check` applies rules to one field and collects messages into `valida
 Rules:
 
 1. Request DTOs implement `Validate() validate.Errors`, called by the handler **after**
-   normalization (ADR backend-020). A non-empty result is returned as `400 VALIDATION_FAILED`.
+   normalization (ADR backend-020). A non-empty result is returned as `400 VALIDATION_ERROR`.
 2. Field names in errors are the JSON/query names clients send (`camelCase`), with `[i]` for
    slice elements (`tags[2]`).
 3. All errors are collected (no fail-fast) so clients can fix every field in one round trip; within

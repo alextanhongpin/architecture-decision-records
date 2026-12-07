@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Supersedes / Related:** Renamed from `019-request-ate.md` (typo). Related: [ADR backend-026](026-red-monitoring.md) (RED metrics, owner of HTTP metric names), [ADR backend-004](004-rate-limiting.md) (client rate limits), [ADR backend-008](008-circuit-breaker.md) (circuit breaker), [ADR backend-022](022-thundering-herd.md) (load shedding), [ADR backend-023](023-metastability.md) (retry budgets)
+- **Supersedes / Related:** Renamed from `019-request-ate.md` (typo). Related: [ADR backend-026](026-red-monitoring.md) (RED metrics, owner of HTTP metric names), [ADR backend-004](004-use-rate-limiting.md) (client rate limits), [ADR backend-008](008-use-circuit-breaker.md) (circuit breaker), [ADR backend-022](022-thundering-herd.md) (load shedding), [ADR backend-023](023-metastability.md) (retry budgets)
 
 ## Context
 

@@ -41,7 +41,7 @@ Rules:
 1. **Field names** in parameters are the same `camelCase` names used in JSON responses
    (`createdAt_gte`, not `created_at_gte`). Dates are RFC 3339 or `YYYY-MM-DD`.
 2. **Allow-list only.** Unknown parameters, fields or operators not allowed for a field return
-   `400 VALIDATION_FAILED` with the offending parameter in `details.validationErrors`
+   `400 VALIDATION_ERROR` with the offending parameter in `details.validationErrors`
    (backend-021, backend-025). They are never silently ignored.
 3. **No injection surface.** Column names and sort directions are taken from the allow-list;
    values are bound (`$1, $2, …`). There is no string blacklist; it is neither needed nor sufficient.

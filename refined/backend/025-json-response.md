@@ -62,7 +62,7 @@ top-level members: `data`, `error`, `meta` and (for collections) `pagination`. A
    - `error.message` MUST NOT contain stack traces, SQL, internal hostnames or secrets. Unexpected
      errors are logged once with `request_id` (ADR backend-013) and returned as `INTERNAL_ERROR`.
    - The HTTP status code is authoritative; `error.code` refines it.
-3. **Validation errors** use code `VALIDATION_FAILED`, status `400`, and
+3. **Validation errors** use code `VALIDATION_ERROR`, status `400`, and
    `details.validationErrors`: an object mapping each field name (as it appears in the request,
    `camelCase`) to a list of messages. This is the shape produced by
    [ADR backend-021](021-validator.md).
@@ -83,14 +83,14 @@ top-level members: `data`, `error`, `meta` and (for collections) `pagination`. A
 | Code | HTTP | Meaning |
 |---|---|---|
 | `BAD_REQUEST` | 400 | Malformed request (invalid JSON, wrong types) |
-| `VALIDATION_FAILED` | 400 | Well-formed request failed validation |
+| `VALIDATION_ERROR` | 400 | Well-formed request failed validation |
 | `UNAUTHORIZED` | 401 | Missing/invalid credentials |
 | `TOKEN_EXPIRED` | 401 | Access token expired; client should refresh (ADR backend-034) |
 | `FORBIDDEN` | 403 | Authenticated but not allowed |
 | `NOT_FOUND` | 404 | Resource does not exist (or is hidden) |
 | `CONFLICT` | 409 | State conflict, e.g. unique violation |
 | `IDEMPOTENCY_KEY_REUSED` | 422 | Same `Idempotency-Key`, different payload (ADR database-011) |
-| `RATE_LIMITED` | 429 | Rate limit exceeded; `Retry-After` set (ADR backend-004) |
+| `RATE_LIMIT_EXCEEDED` | 429 | Rate limit exceeded; `Retry-After` set (ADR backend-004) |
 | `INTERNAL_ERROR` | 500 | Unexpected failure |
 | `SERVICE_UNAVAILABLE` | 503 | Dependency down / load shedding |
 | `TIMEOUT` | 504 | Upstream deadline exceeded |
@@ -168,7 +168,7 @@ func Fail(w http.ResponseWriter, r *http.Request, status int, code, msg string, 
 }
 
 func ValidationFailed(w http.ResponseWriter, r *http.Request, fields map[string][]string) {
-	Fail(w, r, http.StatusBadRequest, "VALIDATION_FAILED", "Request validation failed",
+	Fail(w, r, http.StatusBadRequest, "VALIDATION_ERROR", "Request validation failed",
 		map[string]any{"validationErrors": fields})
 }
 ```
@@ -208,7 +208,7 @@ Validation error:
 {
   "data": null,
   "error": {
-    "code": "VALIDATION_FAILED",
+    "code": "VALIDATION_ERROR",
     "message": "Request validation failed",
     "details": { "validationErrors": { "name": ["is required"], "email": ["must be a valid email"] } }
   },
